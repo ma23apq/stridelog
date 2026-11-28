@@ -1,6 +1,6 @@
 """Combine stored data with statistics. Shared by the API and the web pages."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from flask import current_app
@@ -67,9 +67,26 @@ def goal_progress(steps, goal):
     }
 
 
+def local_today(now=None):
+    zone = ZoneInfo(current_app.config["TIMEZONE"])
+    return (now or datetime.now(UTC)).astimezone(zone).date()
+
+
 def today_progress(days, now=None):
     """Steps and goal progress for the current local day, even if it is empty."""
-    zone = ZoneInfo(current_app.config["TIMEZONE"])
-    date = (now or datetime.now(UTC)).astimezone(zone).date().isoformat()
+    date = local_today(now).isoformat()
     steps = next((day["steps"] for day in days if day["date"] == date), 0)
     return {"date": date, "steps": steps} | goal_progress(steps, db.get_step_goal())
+
+
+def last_week(days, now=None):
+    """The seven local days ending today, oldest first. Empty days count as zero."""
+    today = local_today(now)
+    steps = {day["date"]: day["steps"] for day in days}
+    goal = db.get_step_goal()
+    week = []
+    for offset in range(6, -1, -1):
+        date = (today - timedelta(days=offset)).isoformat()
+        count = steps.get(date, 0)
+        week.append({"date": date, "steps": count} | goal_progress(count, goal))
+    return week
