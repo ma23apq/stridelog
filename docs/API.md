@@ -11,8 +11,13 @@ All responses are JSON. Errors look like `{"error": "message"}`.
 | POST   | `/api/activities/<id>/points` | `{"points": [...]}`, 1 to 5000 | 201 |
 | POST   | `/api/import?name=&type=` | GPX, `Content-Type: application/gpx+xml` | 201 |
 | GET    | `/api/summary` | | 200 |
+| GET    | `/api/goal` | | 200 |
+| PUT    | `/api/goal` | `{"daily_steps": 8000}`, 100 to 100000 | 200 |
 | GET    | `/api/profile` | | 200 |
 | PUT    | `/api/profile` | `{"height_cm": 170, "weight_kg": 70}` | 200 |
+
+Each day in `/api/summary` includes `step_goal`, `goal_percent` and `goal_met`,
+measured against the current goal.
 
 A point needs `lat`, `lon` and an ISO 8601 `time` with a timezone. `elevation`
 and `accuracy` (both metres) are optional.

@@ -6,7 +6,7 @@ from datetime import datetime
 import click
 from flask import current_app, g
 
-from .models import Point
+from .models import DEFAULT_STEP_GOAL, Point
 from .stats import Profile
 
 SCHEMA = """
@@ -28,6 +28,10 @@ CREATE TABLE IF NOT EXISTS profile (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     height_cm REAL NOT NULL,
     weight_kg REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS goal (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    daily_steps INTEGER NOT NULL
 );
 """
 
@@ -133,6 +137,17 @@ def save_profile(profile):
             "INSERT OR REPLACE INTO profile VALUES (1, ?, ?)",
             (profile.height_cm, profile.weight_kg),
         )
+
+
+def get_step_goal():
+    row = get_db().execute("SELECT daily_steps FROM goal WHERE id = 1").fetchone()
+    return row["daily_steps"] if row else DEFAULT_STEP_GOAL
+
+
+def save_step_goal(daily_steps):
+    connection = get_db()
+    with connection:
+        connection.execute("INSERT OR REPLACE INTO goal VALUES (1, ?)", (daily_steps,))
 
 
 @click.command("init-db")

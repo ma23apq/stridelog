@@ -5,6 +5,8 @@ from datetime import UTC, datetime
 from math import isfinite
 
 ACTIVITY_TYPES = ("walk", "run")
+DEFAULT_STEP_GOAL = 8000
+STEP_GOAL_RANGE = (100, 100_000)
 
 
 class ValidationError(ValueError):
@@ -33,6 +35,14 @@ def parse_number(value, name, low, high):
     if not isfinite(number) or not low <= number <= high:
         raise ValidationError(f"{name} must be between {low} and {high}")
     return number
+
+
+def parse_step_goal(value):
+    """Return a daily step goal as a whole number within STEP_GOAL_RANGE."""
+    number = parse_number(value, "daily_steps", *STEP_GOAL_RANGE)
+    if not number.is_integer():
+        raise ValidationError("daily_steps must be a whole number")
+    return int(number)
 
 
 def parse_time(value):

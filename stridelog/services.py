@@ -1,6 +1,6 @@
 """Combine stored data with statistics. Shared by the API and the web pages."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from flask import current_app
@@ -51,4 +51,25 @@ def daily_summary(activities=None):
         day["activities"] += 1
         for key in ("distance_m", "moving_time_s", "steps", "calories_kcal"):
             day[key] = round(day[key] + activity["stats"][key], 1)
-    return [days[date] for date in sorted(days, reverse=True)]
+    goal = db.get_step_goal()
+    return [
+        days[date] | goal_progress(days[date]["steps"], goal)
+        for date in sorted(days, reverse=True)
+    ]
+
+
+def goal_progress(steps, goal):
+    """Progress towards the step goal. Past days are compared with today's goal."""
+    return {
+        "step_goal": goal,
+        "goal_percent": steps * 100 // goal,
+        "goal_met": steps >= goal,
+    }
+
+
+def today_progress(days, now=None):
+    """Steps and goal progress for the current local day, even if it is empty."""
+    zone = ZoneInfo(current_app.config["TIMEZONE"])
+    date = (now or datetime.now(UTC)).astimezone(zone).date().isoformat()
+    steps = next((day["steps"] for day in days if day["date"] == date), 0)
+    return {"date": date, "steps": steps} | goal_progress(steps, db.get_step_goal())
