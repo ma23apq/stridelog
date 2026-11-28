@@ -1,0 +1,56 @@
+# Architecture
+
+```
+GPX file / JSON API / simulator
+            |
+      models.py   validate input
+            |
+        db.py     store raw points in SQLite
+            |
+      stats.py    filter noise, compute statistics
+            |
+     services.py  activity and daily views
+        /      \
+    api.py    web.py
+```
+
+## Decisions
+
+- **Raw points are stored, statistics are computed on read.** Better filtering
+  then improves old activities too. The cost is slower pages as history grows;
+  caching is on the roadmap.
+- **A timestamp is unique within an activity.** A client can retry an upload
+  without creating duplicates.
+- **No external map service.** Routes are drawn as SVG, so no location data
+  leaves the machine.
+- **SQLite and no ORM.** One file, nothing to administer.
+
+## Distance filter
+
+1. Discard fixes with reported accuracy worse than 30 m.
+2. Discard jumps faster than the activity allows (plus 12 m of scatter). After
+   three in a row, trust the new position without counting the jump.
+3. Start a new segment after more than 120 s of silence.
+4. Average each position over up to 5 s either side.
+5. Count movement only once it is at least 6 m from the last counted position.
+
+Steps are distance divided by stride length (0.415 x height walking, 0.65 x
+height running). Calories use the ACSM level-ground walking and running equations.
+
+## Measured accuracy
+
+Simulated 1.4 m/s walking, mean of 30 runs. Noise is independent random error on
+each axis. Real GPS error is correlated over time, so these results do not show
+real-world accuracy.
+
+| Noise | Interval | Smooth loop | 100 m street corners | Drift in 10 min still |
+| ----- | -------- | ----------- | -------------------- | --------------------- |
+| 0 m   | 1 s      | -0.0%       | -3.7%                | 0 m                   |
+| 0 m   | 5 s      | -0.0%       | -4.6%                | 0 m                   |
+| 3 m   | 1 s      | +0.7%       | -2.4%                | 3 m                   |
+| 3 m   | 5 s      | +1.7%       | -2.7%                | 11 m                  |
+| 5 m   | 1 s      | +2.7%       | -0.1%                | 17 m                  |
+| 5 m   | 5 s      | +4.6%       | +0.6%                | 76 m                  |
+
+Known limits: smoothing cuts sharp corners, drift grows with noise, and a pause
+longer than 120 s with no data drops the distance across the gap.

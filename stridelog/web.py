@@ -1,0 +1,153 @@
+"""Server-rendered web dashboard."""
+
+import secrets
+from math import cos, radians
+
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+
+from . import db, services
+from .api import clean_details
+from .gpx import parse_gpx
+from .models import ValidationError, parse_number
+from .simulate import simulate_walk
+from .stats import Profile, filter_track
+
+bp = Blueprint("web", __name__)
+
+
+def csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return session["csrf_token"]
+
+
+@bp.app_context_processor
+def inject_csrf_token():
+    return {"csrf_token": csrf_token}
+
+
+@bp.before_request
+def check_csrf_token():
+    if request.method == "POST":
+        sent = request.form.get("csrf_token", "")
+        expected = session.get("csrf_token", "")
+        if not expected or not secrets.compare_digest(sent.encode(), expected.encode()):
+            abort(400, "Your form expired. Go back, reload the page and try again.")
+
+
+@bp.app_template_filter("km")
+def format_km(metres):
+    return f"{metres / 1000:.2f} km"
+
+
+@bp.app_template_filter("duration")
+def format_duration(seconds):
+    if seconds is None:
+        return "–"
+    hours, remainder = divmod(round(seconds), 3600)
+    minutes, secs = divmod(remainder, 60)
+    return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
+
+
+def route_lines(segments, width=600, height=400, padding=20):
+    """Project GPS segments to SVG polyline strings, keeping the true shape."""
+    points = [p for segment in segments for p in segment]
+    if len(points) < 2:
+        return []
+    squeeze = cos(radians(sum(p.lat for p in points) / len(points)))
+    xs = [p.lon * squeeze for p in points]
+    ys = [p.lat for p in points]
+    span = max(
+        (max(xs) - min(xs)) / (width - 2 * padding),
+        (max(ys) - min(ys)) / (height - 2 * padding),
+    )
+    if span == 0:
+        return []
+    mid_x, mid_y = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+
+    def project(p):
+        x = width / 2 + (p.lon * squeeze - mid_x) / span
+        y = height / 2 - (p.lat - mid_y) / span
+        return f"{x:.1f},{y:.1f}"
+
+    return [" ".join(map(project, s)) for s in segments if len(s) > 1]
+
+
+@bp.get("/")
+def index():
+    activities = services.all_activities()
+    return render_template(
+        "index.html",
+        activities=activities,
+        days=services.daily_summary(activities)[:7],
+        profile=db.get_profile(),
+    )
+
+
+@bp.get("/activities/<int:activity_id>")
+def activity(activity_id):
+    row = db.get_activity(activity_id)
+    if row is None:
+        abort(404)
+    points = db.get_points(activity_id)
+    segments = filter_track(points, row["type"])[0]
+    return render_template(
+        "activity.html",
+        activity=services.activity_view(row, points=points),
+        lines=route_lines(segments),
+    )
+
+
+@bp.post("/demo")
+def demo():
+    activity_id = db.create_activity("Simulated walk", "walk", simulate_walk())
+    return redirect(url_for("web.activity", activity_id=activity_id))
+
+
+@bp.post("/upload")
+def upload():
+    file = request.files.get("file")
+    try:
+        if file is None or not file.filename:
+            raise ValidationError("choose a GPX file first")
+        name, kind = clean_details(
+            request.form.get("name") or "Imported activity",
+            request.form.get("type"),
+        )
+        activity_id = db.create_activity(name, kind, parse_gpx(file.read()))
+    except ValidationError as exc:
+        flash(f"Import failed: {exc}")
+        return redirect(url_for("web.index"))
+    return redirect(url_for("web.activity", activity_id=activity_id))
+
+
+@bp.post("/profile")
+def profile():
+    try:
+        db.save_profile(
+            Profile(
+                parse_number(request.form.get("height_cm"), "height", 50, 250),
+                parse_number(request.form.get("weight_kg"), "weight", 20, 350),
+            )
+        )
+        flash("Profile saved.")
+    except ValidationError as exc:
+        flash(f"Profile not saved: {exc}")
+    return redirect(url_for("web.index"))
+
+
+@bp.post("/activities/<int:activity_id>/delete")
+def delete(activity_id):
+    if not db.delete_activity(activity_id):
+        abort(404)
+    flash("Activity deleted.")
+    return redirect(url_for("web.index"))

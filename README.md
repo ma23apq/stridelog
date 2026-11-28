@@ -1,0 +1,71 @@
+# StrideLog
+
+A local-first GPS activity tracker built with Python and Flask. It turns GPS
+points into distance, pace, estimated steps and calories, and keeps your location
+history on your own machine.
+
+**Status: early development (v0.1).** Walks come from GPX files, the JSON API or
+the built-in simulator. The Android app for live tracking is not built yet; see
+the [roadmap](docs/ROADMAP.md).
+
+## Features
+
+- Import GPX files from other GPS apps and watches
+- Noise filtering for inaccurate fixes, GPS jumps and standing-still drift
+- Distance, moving time, pace, climb, estimated steps and calories
+- Daily totals, route drawing and a simulated walk for demos
+- JSON API ready for a mobile client
+- No third-party map or analytics services
+
+## Quick start
+
+Requires Python 3.11 or newer.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+flask --app stridelog run
+```
+
+Open <http://localhost:5000> and press **Add a simulated walk**.
+
+### On a Chromebook
+
+1. Turn on Linux in **Settings** (search for "Linux").
+2. In the Linux terminal: `sudo apt update && sudo apt install -y python3-venv git`
+3. Copy the project into **Linux files**, `cd` into it and follow the quick start.
+4. If `localhost` does not load, run `flask --app stridelog run --host=0.0.0.0`
+   and open <http://penguin.linux.test:5000>. Leave ChromeOS port forwarding off,
+   because the app has no login yet.
+
+## Development
+
+```bash
+pytest
+ruff check .
+ruff format --check .
+```
+
+## Configuration
+
+| Environment variable   | Default         | Purpose                            |
+| ---------------------- | --------------- | ---------------------------------- |
+| `STRIDELOG_TIMEZONE`   | `Europe/London` | Which calendar day a walk counts in |
+| `STRIDELOG_SECRET_KEY` | random          | Keeps web sessions valid on restart |
+
+## Documentation
+
+- [Architecture and accuracy](docs/ARCHITECTURE.md)
+- [API reference](docs/API.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+
+## Disclaimer
+
+Step and calorie figures are estimates and are not medical advice.
+
+## Licence
+
+[MIT](LICENSE)

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ activity.name }} · StrideLog{% endblock %}
+{% block content %}
+<h1>{{ activity.name }}</h1>
+{% set s = activity.stats %}
+<dl class="stats">
+  <div><dt>Distance</dt><dd>{{ s.distance_m|km }}</dd></div>
+  <div><dt>Steps (est.)</dt><dd>{{ "{:,}".format(s.steps) }}</dd></div>
+  <div><dt>Moving time</dt><dd>{{ s.moving_time_s|duration }}</dd></div>
+  <div><dt>Pace per km</dt><dd>{{ s.pace_s_per_km|duration }}</dd></div>
+  <div><dt>kcal (est.)</dt><dd>{{ s.calories_kcal|round|int }}</dd></div>
+  <div><dt>Climb</dt><dd>{{ s.elevation_gain_m|round|int }} m</dd></div>
+</dl>
+
+{% if lines %}
+<svg viewBox="0 0 600 400" role="img" aria-label="Shape of the recorded route">
+  {% for line in lines %}<polyline points="{{ line }}"/>{% endfor %}
+</svg>
+{% else %}
+<p>Not enough movement to draw a route.</p>
+{% endif %}
+
+<form method="post" action="{{ url_for('web.delete', activity_id=activity.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="danger">Delete activity</button>
+</form>
+{% endblock %}

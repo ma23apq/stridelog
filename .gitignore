@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+instance/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.env
+# Personal location data must never be committed.
+*.gpx
+*.sqlite

@@ -1,0 +1,27 @@
+# API
+
+All responses are JSON. Errors look like `{"error": "message"}`.
+
+| Method | Path | Body | Success |
+| ------ | ---- | ---- | ------- |
+| GET    | `/api/activities` | | 200 |
+| POST   | `/api/activities` | `{"name": "Walk", "type": "walk"}` | 201 |
+| GET    | `/api/activities/<id>` | | 200 |
+| DELETE | `/api/activities/<id>` | | 204 |
+| POST   | `/api/activities/<id>/points` | `{"points": [...]}`, 1 to 5000 | 201 |
+| POST   | `/api/import?name=&type=` | GPX, `Content-Type: application/gpx+xml` | 201 |
+| GET    | `/api/summary` | | 200 |
+| GET    | `/api/profile` | | 200 |
+| PUT    | `/api/profile` | `{"height_cm": 170, "weight_kg": 70}` | 200 |
+
+A point needs `lat`, `lon` and an ISO 8601 `time` with a timezone. `elevation`
+and `accuracy` (both metres) are optional.
+
+```bash
+curl -X POST http://localhost:5000/api/activities \
+  -H 'Content-Type: application/json' -d '{"name": "Walk"}'
+
+curl -X POST http://localhost:5000/api/activities/1/points \
+  -H 'Content-Type: application/json' \
+  -d '{"points": [{"lat": 51.319, "lon": -0.559, "time": "2026-11-28T10:00:00Z"}]}'
+```

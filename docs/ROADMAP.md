@@ -1,0 +1,39 @@
+# Roadmap
+
+Each unchecked item should become a GitHub issue, grouped by milestone.
+
+## v0.1 Core (current)
+
+- [x] Flask app, SQLite storage and JSON API
+- [x] GPS noise filtering and statistics
+- [x] GPX import, simulator and dashboard
+- [x] Tests and continuous integration workflow
+
+## v0.2 Health features
+
+- [ ] Daily step goal and progress
+- [ ] Weekly and monthly charts
+- [ ] Personal bests
+- [ ] GPX export
+- [ ] Cache activity statistics
+- [ ] Test coverage report
+
+## v0.3 Ready for a phone
+
+- [ ] Token authentication
+- [ ] HTTPS deployment guide
+- [ ] Validate the filter against real recorded walks
+- [ ] Cycling activity type
+
+## v0.4 Android app
+
+- [ ] Choose the technology (Kotlin, or a Python framework) and record why
+- [ ] Build the APK in GitHub Actions
+- [ ] Background location using a foreground service
+- [ ] Offline queue with retried uploads
+- [ ] Step sensor readings, compared with the distance estimate
+- [ ] Test on a physical phone
+
+## v1.0 Release
+
+- [ ] Screenshots, install guide and tagged release
