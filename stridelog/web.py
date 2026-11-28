@@ -17,7 +17,7 @@ from flask import (
 from . import db, services
 from .api import clean_details
 from .gpx import parse_gpx
-from .models import ValidationError, parse_number
+from .models import ValidationError, parse_number, parse_step_goal
 from .simulate import simulate_walk
 from .stats import Profile, filter_track
 
@@ -85,10 +85,12 @@ def route_lines(segments, width=600, height=400, padding=20):
 @bp.get("/")
 def index():
     activities = services.all_activities()
+    days = services.daily_summary(activities)
     return render_template(
         "index.html",
         activities=activities,
-        days=services.daily_summary(activities)[:7],
+        days=days[:7],
+        today=services.today_progress(days),
         profile=db.get_profile(),
     )
 
@@ -142,6 +144,16 @@ def profile():
         flash("Profile saved.")
     except ValidationError as exc:
         flash(f"Profile not saved: {exc}")
+    return redirect(url_for("web.index"))
+
+
+@bp.post("/goal")
+def goal():
+    try:
+        db.save_step_goal(parse_step_goal(request.form.get("daily_steps")))
+        flash("Step goal saved.")
+    except ValidationError as exc:
+        flash(f"Step goal not saved: {exc}")
     return redirect(url_for("web.index"))
 
 

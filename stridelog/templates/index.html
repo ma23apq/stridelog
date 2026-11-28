@@ -3,15 +3,28 @@
 <h1>Your activity</h1>
 
 <section>
+  <h2>Today</h2>
+  <p><strong>{{ "{:,}".format(today.steps|int) }}</strong> of {{ "{:,}".format(today.step_goal) }} estimated steps ({{ today.goal_percent }}%)</p>
+  <progress max="{{ today.step_goal }}" value="{{ today.steps|int }}" aria-label="Progress towards daily step goal"></progress>
+  {% if today.goal_met %}<p>Goal reached.</p>{% endif %}
+  <form method="post" action="{{ url_for('web.goal') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Daily step goal <input type="number" name="daily_steps" min="100" max="100000" step="1" value="{{ today.step_goal }}" required></label>
+    <button>Save goal</button>
+  </form>
+</section>
+
+<section>
   <h2>Recent days</h2>
   {% if days %}
   <div class="scroll">
     <table>
-      <tr><th>Date</th><th>Steps (est.)</th><th>Distance</th><th>Moving time</th><th>kcal (est.)</th></tr>
+      <tr><th>Date</th><th>Steps (est.)</th><th>Goal</th><th>Distance</th><th>Moving time</th><th>kcal (est.)</th></tr>
       {% for day in days %}
       <tr>
         <td>{{ day.date }}</td>
         <td>{{ "{:,}".format(day.steps|int) }}</td>
+        <td>{{ day.goal_percent }}%</td>
         <td>{{ day.distance_m|km }}</td>
         <td>{{ day.moving_time_s|duration }}</td>
         <td>{{ day.calories_kcal|round|int }}</td>

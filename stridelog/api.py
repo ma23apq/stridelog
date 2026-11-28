@@ -5,7 +5,13 @@ from werkzeug.exceptions import HTTPException
 
 from . import db, services
 from .gpx import parse_gpx
-from .models import ACTIVITY_TYPES, ValidationError, parse_number, parse_point
+from .models import (
+    ACTIVITY_TYPES,
+    ValidationError,
+    parse_number,
+    parse_point,
+    parse_step_goal,
+)
 from .stats import Profile
 
 bp = Blueprint("api", __name__, url_prefix="/api")
@@ -104,6 +110,18 @@ def import_gpx():
 @bp.get("/summary")
 def summary():
     return jsonify(days=services.daily_summary())
+
+
+@bp.get("/goal")
+def get_goal():
+    return jsonify(daily_steps=db.get_step_goal())
+
+
+@bp.put("/goal")
+def update_goal():
+    daily_steps = parse_step_goal(json_body().get("daily_steps"))
+    db.save_step_goal(daily_steps)
+    return jsonify(daily_steps=daily_steps)
 
 
 @bp.get("/profile")

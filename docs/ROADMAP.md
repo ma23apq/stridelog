@@ -2,16 +2,16 @@
 
 Each unchecked item should become a GitHub issue, grouped by milestone.
 
-## v0.1 Core (current)
+## v0.1 Core
 
 - [x] Flask app, SQLite storage and JSON API
 - [x] GPS noise filtering and statistics
 - [x] GPX import, simulator and dashboard
 - [x] Tests and continuous integration workflow
 
-## v0.2 Health features
+## v0.2 Health features (current)
 
-- [ ] Daily step goal and progress
+- [x] Daily step goal and progress
 - [ ] Weekly and monthly charts
 - [ ] Personal bests
 - [ ] GPX export
