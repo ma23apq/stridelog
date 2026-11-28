@@ -1,6 +1,7 @@
 """Server-rendered web dashboard."""
 
 import secrets
+from datetime import date
 from math import cos, radians
 
 from flask import (
@@ -82,6 +83,30 @@ def route_lines(segments, width=600, height=400, padding=20):
     return [" ".join(map(project, s)) for s in segments if len(s) > 1]
 
 
+def week_chart(week):
+    """Add bar heights to seven days of data, on a scale that fits the goal."""
+    goal = week[-1]["step_goal"]
+    peak = max(day["steps"] for day in week)
+    top = max(peak, goal)
+    bars = [
+        day
+        | {
+            "label": f"{date.fromisoformat(day['date']):%a %d}",
+            "height": round(day["steps"] * 100 / top, 1),
+            # Label only today and the best day, to keep the chart readable.
+            "show_value": index == len(week) - 1 or 0 < peak == day["steps"],
+        }
+        for index, day in enumerate(week)
+    ]
+    return {
+        "bars": bars,
+        "goal": goal,
+        "goal_height": round(goal * 100 / top, 1),
+        "total": sum(day["steps"] for day in week),
+        "days_met": sum(day["goal_met"] for day in week),
+    }
+
+
 @bp.get("/")
 def index():
     activities = services.all_activities()
@@ -91,6 +116,7 @@ def index():
         activities=activities,
         days=days[:7],
         today=services.today_progress(days),
+        chart=week_chart(services.last_week(days)),
         profile=db.get_profile(),
     )
 

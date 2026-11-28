@@ -12,7 +12,8 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 ## v0.2 Health features (current)
 
 - [x] Daily step goal and progress
-- [ ] Weekly and monthly charts
+- [x] Weekly step chart
+- [ ] Monthly chart
 - [ ] Personal bests
 - [ ] GPX export
 - [ ] Cache activity statistics

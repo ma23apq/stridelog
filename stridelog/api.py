@@ -112,6 +112,11 @@ def summary():
     return jsonify(days=services.daily_summary())
 
 
+@bp.get("/week")
+def week():
+    return jsonify(days=services.last_week(services.daily_summary()))
+
+
 @bp.get("/goal")
 def get_goal():
     return jsonify(daily_steps=db.get_step_goal())

@@ -15,6 +15,26 @@
 </section>
 
 <section>
+  <h2>Last 7 days</h2>
+  <p>{{ "{:,}".format(chart.total) }} estimated steps. Goal reached on {{ chart.days_met }} of 7 days.</p>
+  <p class="key"><span aria-hidden="true"></span> Daily goal: {{ "{:,}".format(chart.goal) }}</p>
+  <div class="chart">
+    <div class="goal-line" style="bottom: {{ chart.goal_height }}%"></div>
+    {% for bar in chart.bars %}
+    <div class="column" tabindex="0" aria-label="{{ bar.date }}: {{ bar.steps }} estimated steps">
+      <div class="bar" style="height: {{ bar.height }}%">
+        {% if bar.show_value %}<span class="value">{{ "{:,}".format(bar.steps) }}</span>{% endif %}
+      </div>
+      <span class="tip" aria-hidden="true">{{ bar.label }}<br>{{ "{:,}".format(bar.steps) }} steps<br>{{ bar.goal_percent }}% of goal</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="days" aria-hidden="true">
+    {% for bar in chart.bars %}<span>{{ bar.label }}</span>{% endfor %}
+  </div>
+</section>
+
+<section>
   <h2>Recent days</h2>
   {% if days %}
   <div class="scroll">
