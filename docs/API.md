@@ -13,6 +13,7 @@ Responses are JSON, except the GPX download. Errors look like `{"error": "messag
 | POST   | `/api/import?name=&type=` | GPX, `Content-Type: application/gpx+xml` | 201 |
 | GET    | `/api/summary` | | 200 |
 | GET    | `/api/week` | | 200 |
+| GET    | `/api/months` | | 200 |
 | GET    | `/api/records` | | 200 |
 | GET    | `/api/goal` | | 200 |
 | PUT    | `/api/goal` | `{"daily_steps": 8000}`, 100 to 100000 | 200 |
@@ -29,6 +30,8 @@ qualifies. Pace records need at least 1 km, and a tie keeps the earlier result.
 
 Importing a track that is already saved returns 409 with the existing
 `activity_id`.
+
+`/api/months` gives the average daily steps for the last six calendar months.
 
 A point needs `lat`, `lon` and an ISO 8601 `time` with a timezone. `elevation`
 and `accuracy` (both metres) are optional.

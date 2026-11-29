@@ -77,4 +77,5 @@ def test_empty_chart_labels_only_today():
 def test_dashboard_shows_chart(client):
     page = client.get("/").get_data(as_text=True)
     assert "Last 7 days" in page
-    assert page.count('class="column"') == 7
+    week = page.split("Last 7 days")[1].split("</section>")[0]
+    assert week.count('class="column"') == 7

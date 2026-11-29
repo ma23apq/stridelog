@@ -83,28 +83,49 @@ def route_lines(segments, width=600, height=400, padding=20):
     return [" ".join(map(project, s)) for s in segments if len(s) > 1]
 
 
-def week_chart(week):
-    """Add bar heights to seven days of data, on a scale that fits the goal."""
-    goal = week[-1]["step_goal"]
-    peak = max(day["steps"] for day in week)
+def bar_chart(items, value_key):
+    """Add bar heights to the items, on a scale that always fits the goal."""
+    goal = items[-1]["step_goal"]
+    peak = max(item[value_key] for item in items)
     top = max(peak, goal)
     bars = [
-        day
+        item
         | {
-            "label": f"{date.fromisoformat(day['date']):%a %d}",
-            "height": round(day["steps"] * 100 / top, 1),
-            # Label only today and the best day, to keep the chart readable.
-            "show_value": index == len(week) - 1 or 0 < peak == day["steps"],
+            "value": item[value_key],
+            "height": round(item[value_key] * 100 / top, 1),
+            # Label only the latest and the best bar, to keep the chart readable.
+            "show_value": index == len(items) - 1 or 0 < peak == item[value_key],
         }
-        for index, day in enumerate(week)
+        for index, item in enumerate(items)
     ]
-    return {
-        "bars": bars,
-        "goal": goal,
-        "goal_height": round(goal * 100 / top, 1),
+    return {"bars": bars, "goal": goal, "goal_height": round(goal * 100 / top, 1)}
+
+
+def week_chart(week):
+    chart = bar_chart(week, "steps")
+    for bar in chart["bars"]:
+        day = date.fromisoformat(bar["date"])
+        bar["label"] = f"{day:%a %d}"
+        bar["title"] = bar["label"]
+        bar["description"] = f"{bar['date']}: {bar['value']} estimated steps"
+        bar["unit"] = "steps"
+    return chart | {
         "total": sum(day["steps"] for day in week),
         "days_met": sum(day["goal_met"] for day in week),
     }
+
+
+def month_chart(months):
+    chart = bar_chart(months, "average_steps")
+    for bar in chart["bars"]:
+        first = date.fromisoformat(f"{bar['month']}-01")
+        bar["label"] = f"{first:%b}"
+        bar["title"] = f"{first:%B %Y}"
+        bar["description"] = (
+            f"{bar['title']}: average {bar['value']} estimated steps a day"
+        )
+        bar["unit"] = "steps a day"
+    return chart
 
 
 def record_rows(records):
@@ -139,6 +160,7 @@ def index():
         days=days[:7],
         today=services.today_progress(days),
         chart=week_chart(services.last_week(days)),
+        months=month_chart(services.last_months(days)),
         records=record_rows(services.personal_bests(activities, days)),
         profile=db.get_profile(),
     )

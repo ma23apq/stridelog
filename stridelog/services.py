@@ -1,6 +1,7 @@
 """Combine stored data with statistics. Shared by the API and the web pages."""
 
-from datetime import UTC, datetime, timedelta
+from calendar import monthrange
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from flask import current_app
@@ -139,3 +140,36 @@ def personal_bests(activities, days):
         "fastest_walk_s_per_km": fastest("walk"),
         "fastest_run_s_per_km": fastest("run"),
     }
+
+
+def last_months(days, now=None, count=6):
+    """Average daily steps for recent calendar months, oldest first.
+
+    Days without activity count as zero. The current month is averaged over the
+    days so far, including today.
+    """
+    today = local_today(now)
+    goal = db.get_step_goal()
+    months = []
+    for offset in range(count - 1, -1, -1):
+        years_back, month_index = divmod(today.month - 1 - offset, 12)
+        first = date(today.year + years_back, month_index + 1, 1)
+        current = offset == 0
+        length = today.day if current else monthrange(first.year, first.month)[1]
+        last = first.replace(day=length)
+        total = sum(
+            day["steps"]
+            for day in days
+            if first.isoformat() <= day["date"] <= last.isoformat()
+        )
+        average = total // length
+        months.append(
+            {
+                "month": f"{first:%Y-%m}",
+                "total_steps": total,
+                "days": length,
+                "average_steps": average,
+            }
+            | goal_progress(average, goal)
+        )
+    return months
