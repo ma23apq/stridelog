@@ -6,6 +6,7 @@
 - Chart of the last seven days against the goal
 - Personal bests on the dashboard and in the API
 - Download any activity as a GPX file
+- Fix: importing an already saved track no longer counts it twice
 - Fix: a name with invalid Unicode is rejected instead of crashing the server
 
 ## 0.1.0

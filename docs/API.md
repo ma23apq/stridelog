@@ -27,6 +27,9 @@ measured against the current goal.
 `/api/records` returns personal bests. A record is `null` until something
 qualifies. Pace records need at least 1 km, and a tie keeps the earlier result.
 
+Importing a track that is already saved returns 409 with the existing
+`activity_id`.
+
 A point needs `lat`, `lon` and an ISO 8601 `time` with a timezone. `elevation`
 and `accuracy` (both metres) are optional.
 

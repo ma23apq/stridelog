@@ -90,6 +90,32 @@ def add_points(activity_id, points):
         return _insert_points(connection, activity_id, points)
 
 
+def find_duplicate(points):
+    """Return the id of an activity with the same track as points, or None.
+
+    Times must match exactly. Positions may differ by about 10 cm, because
+    exporting to GPX rounds them.
+    """
+    unique = {}
+    for point in points:
+        unique.setdefault(point.time, point)  # the first one wins, as when saving
+    if not unique:
+        return None
+    track = [unique[time] for time in sorted(unique)]
+    candidates = get_db().execute(
+        "SELECT activity_id FROM point WHERE time = ? ORDER BY activity_id",
+        (track[0].time.isoformat(timespec="microseconds"),),
+    )
+    for row in candidates.fetchall():
+        saved = get_points(row["activity_id"])
+        if len(saved) == len(track) and all(
+            a.time == b.time and abs(a.lat - b.lat) < 1e-6 and abs(a.lon - b.lon) < 1e-6
+            for a, b in zip(saved, track, strict=True)
+        ):
+            return row["activity_id"]
+    return None
+
+
 def get_activity(activity_id):
     return (
         get_db()

@@ -124,7 +124,12 @@ def import_gpx():
         request.args.get("name", "Imported activity"),
         request.args.get("type", "walk"),
     )
-    activity_id = db.create_activity(name, kind, parse_gpx(request.get_data()))
+    points = parse_gpx(request.get_data())
+    existing = db.find_duplicate(points)
+    if existing is not None:
+        message = "this activity has already been saved"
+        return jsonify(error=message, activity_id=existing), 409
+    activity_id = db.create_activity(name, kind, points)
     return jsonify(services.activity_view(db.get_activity(activity_id))), 201
 
 
