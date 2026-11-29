@@ -34,6 +34,12 @@ CREATE TABLE IF NOT EXISTS goal (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     daily_steps INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS api_token (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS stats_cache (
     activity_id INTEGER PRIMARY KEY REFERENCES activity (id) ON DELETE CASCADE,
     cache_key TEXT NOT NULL,
@@ -209,6 +215,33 @@ def save_step_goal(daily_steps):
     connection = get_db()
     with connection:
         connection.execute("INSERT OR REPLACE INTO goal VALUES (1, ?)", (daily_steps,))
+
+
+def create_token(name, token_hash, created_at):
+    connection = get_db()
+    with connection:
+        cursor = connection.execute(
+            "INSERT INTO api_token (name, token_hash, created_at) VALUES (?, ?, ?)",
+            (name, token_hash, created_at),
+        )
+    return cursor.lastrowid
+
+
+def token_exists(token_hash):
+    query = "SELECT 1 FROM api_token WHERE token_hash = ?"
+    return get_db().execute(query, (token_hash,)).fetchone() is not None
+
+
+def list_tokens():
+    query = "SELECT id, name, created_at FROM api_token ORDER BY id"
+    return get_db().execute(query).fetchall()
+
+
+def delete_token(token_id):
+    connection = get_db()
+    with connection:
+        cursor = connection.execute("DELETE FROM api_token WHERE id = ?", (token_id,))
+    return cursor.rowcount > 0
 
 
 @click.command("init-db")

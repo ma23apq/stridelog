@@ -5,7 +5,7 @@ from pathlib import Path
 
 from flask import Flask
 
-from . import api, db, web
+from . import api, auth, db, web
 
 __version__ = "0.2.0"
 
@@ -26,6 +26,7 @@ def create_app(test_config=None):
 
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     db.init_app(app)
+    app.cli.add_command(auth.token_cli)
     app.register_blueprint(api.bp)
     app.register_blueprint(web.bp)
     return app

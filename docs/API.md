@@ -2,6 +2,24 @@
 
 Responses are JSON, except the GPX download. Errors look like `{"error": "message"}`.
 
+## Authentication
+
+Every `/api` request needs a token, or it returns 401:
+
+```
+Authorization: Bearer <token>
+```
+
+Manage tokens from the project folder:
+
+```bash
+flask --app stridelog token create phone   # shown once, so copy it
+flask --app stridelog token list
+flask --app stridelog token revoke 1
+```
+
+## Endpoints
+
 | Method | Path | Body | Success |
 | ------ | ---- | ---- | ------- |
 | GET    | `/api/activities` | | 200 |
@@ -37,10 +55,14 @@ A point needs `lat`, `lon` and an ISO 8601 `time` with a timezone. `elevation`
 and `accuracy` (both metres) are optional.
 
 ```bash
+read -rs TOKEN   # paste the token and press Enter; it stays out of your history
+
 curl -X POST http://localhost:5000/api/activities \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' -d '{"name": "Walk"}'
 
 curl -X POST http://localhost:5000/api/activities/1/points \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"points": [{"lat": 51.319, "lon": -0.559, "time": "2026-11-28T10:00:00Z"}]}'
 ```

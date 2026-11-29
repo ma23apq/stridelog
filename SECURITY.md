@@ -1,7 +1,11 @@
 # Security
 
-StrideLog v0.2 has **no authentication**. Run it only on your own machine and do
-not expose it to a network or the internet.
+**Do not expose StrideLog to a network or the internet yet.** The JSON API needs
+a token, but the web dashboard has **no login**, so anyone who can open it can see
+and delete your activities.
+
+API tokens are stored only as hashes. Revoke a token if it may have leaked. Tokens
+travel in plain text over HTTP, so use them remotely only over HTTPS.
 
 Location history is sensitive. It is stored unencrypted in
 `instance/stridelog.sqlite`.

@@ -1,0 +1,71 @@
+"""API tokens.
+
+A token is shown once, when it is created. Only its hash is stored, so reading
+the database does not reveal a usable token. A fast hash is enough because
+tokens are long random strings, unlike passwords chosen by people.
+"""
+
+import hashlib
+import secrets
+from datetime import UTC, datetime
+
+import click
+from flask.cli import AppGroup
+
+from . import db
+
+TOKEN_PREFIX = "sl_"  # makes a leaked token easy to recognise
+MAX_NAME_LENGTH = 50
+
+token_cli = AppGroup("token", help="Manage API tokens.")
+
+
+def hash_token(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def create_token(name):
+    """Create a token and return (id, token). The token cannot be read again."""
+    token = TOKEN_PREFIX + secrets.token_urlsafe(32)
+    created = datetime.now(UTC).isoformat(timespec="seconds")
+    return db.create_token(name, hash_token(token), created), token
+
+
+def is_authorised(header):
+    """Check the value of an Authorization header."""
+    scheme, _, token = (header or "").partition(" ")
+    token = token.strip()
+    if scheme.lower() != "bearer" or not token:
+        return False
+    return db.token_exists(hash_token(token))
+
+
+@token_cli.command("create")
+@click.argument("name")
+def create_command(name):
+    """Create a token for a device or script called NAME."""
+    name = name.strip()
+    if not 1 <= len(name) <= MAX_NAME_LENGTH:
+        raise click.BadParameter(f"must be 1 to {MAX_NAME_LENGTH} characters")
+    token_id, token = create_token(name)
+    click.echo(f"Token {token_id} created. Copy it now; it will not be shown again.")
+    click.echo(token)
+
+
+@token_cli.command("list")
+def list_command():
+    """List tokens without revealing them."""
+    rows = db.list_tokens()
+    if not rows:
+        click.echo("No tokens.")
+    for row in rows:
+        click.echo(f"{row['id']}  {row['name']}  created {row['created_at']}")
+
+
+@token_cli.command("revoke")
+@click.argument("token_id", type=int)
+def revoke_command(token_id):
+    """Revoke the token with number TOKEN_ID."""
+    if not db.delete_token(token_id):
+        raise click.ClickException(f"there is no token {token_id}")
+    click.echo(f"Token {token_id} revoked.")

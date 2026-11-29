@@ -27,7 +27,7 @@ Both screenshots use simulated walks, not real location data.
 - Adjustable daily step goal with progress
 - Seven-day and six-month step charts
 - Personal bests for distance, time, daily steps and pace
-- JSON API ready for a mobile client
+- JSON API with token authentication, ready for a mobile client
 - No third-party map or analytics services
 
 ## Quick start
