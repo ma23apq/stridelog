@@ -85,6 +85,11 @@ def format_duration(seconds):
     return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
 
 
+@bp.app_template_filter("kmh")
+def format_kmh(metres_per_second):
+    return f"{metres_per_second * 3.6:.1f} km/h"
+
+
 def route_lines(segments, width=600, height=400, padding=20):
     """Project GPS segments to SVG polyline strings, keeping the true shape."""
     points = [p for segment in segments for p in segment]
@@ -167,6 +172,11 @@ def record_rows(records):
         "fastest_run_s_per_km": (
             "Fastest run",
             lambda pace: f"{format_duration(pace)} per km",
+        ),
+        "longest_ride_m": ("Longest ride", format_km),
+        "fastest_ride_s_per_km": (
+            "Fastest ride (average)",
+            lambda pace: format_kmh(1000 / pace),
         ),
     }
     return [

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from math import isfinite
 
-ACTIVITY_TYPES = ("walk", "run")
+ACTIVITY_TYPES = ("walk", "run", "cycle")
 DEFAULT_STEP_GOAL = 8000
 STEP_GOAL_RANGE = (100, 100_000)
 

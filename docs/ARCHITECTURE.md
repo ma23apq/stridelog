@@ -33,11 +33,17 @@ GPX file / JSON API / simulator
 2. Discard jumps faster than the activity allows (plus 12 m of scatter). After
    three in a row, trust the new position without counting the jump.
 3. Start a new segment after more than 120 s of silence.
-4. Average each position over up to 5 s either side.
+4. Average each position over up to 5 s either side (3 s for cycling).
 5. Count movement only once it is at least 6 m from the last counted position.
 
 Steps are distance divided by stride length (0.415 x height walking, 0.65 x
 height running). Calories use the ACSM level-ground walking and running equations.
+
+Cycling counts no steps and allows speeds up to 25 m/s before a fix is treated
+as a jump. Its calories use the speed bands of the
+[2024 Adult Compendium of Physical Activities](https://pacompendium.com/bicycling/)
+(codes 01010 to 01060), applied to the average speed. Hills, wind, drafting and
+electric assistance are not considered.
 
 ## Measured accuracy
 
@@ -56,3 +62,13 @@ real-world accuracy.
 
 Known limits: smoothing cuts sharp corners, drift grows with noise, and a pause
 longer than 120 s with no data drops the distance across the gap.
+
+Simulated 6 m/s cycling with 3 m noise, mean of 10 to 20 runs:
+
+| Interval | Smooth loop | 100 m street corners | Drift in 10 min still |
+| -------- | ----------- | -------------------- | --------------------- |
+| 1 s      | +0.3%       | -6.8%                | 5 m                   |
+| 5 s      | +1.0%       | -4.1%                | 154 m                 |
+
+With a 5 s window, the corner loss was 11% to 15%. The narrower window keeps more
+of each corner, but a long stop recorded every 5 s adds more false distance.

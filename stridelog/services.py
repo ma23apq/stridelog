@@ -11,6 +11,7 @@ from .cache import ResultCache
 
 # Short activities give unreliable average pace, so they cannot set a pace record.
 MIN_PACE_RECORD_M = 1000
+MIN_RIDE_RECORD_M = 5000
 
 
 def _view(row, profile, cache):
@@ -121,14 +122,18 @@ def personal_bests(activities, days):
             "date": started.astimezone(zone).date().isoformat(),
         }
 
-    def most(key):
-        return record(max(moved, key=lambda a: a["stats"][key], default=None), key)
+    # Rides are much longer than walks, so they have records of their own.
+    on_foot = [a for a in moved if a["type"] != "cycle"]
+    rides = [a for a in moved if a["type"] == "cycle"]
 
-    def fastest(kind):
+    def most(key, group):
+        return record(max(group, key=lambda a: a["stats"][key], default=None), key)
+
+    def fastest(kind, minimum=MIN_PACE_RECORD_M):
         eligible = (
             a
             for a in moved
-            if a["type"] == kind and a["stats"]["distance_m"] >= MIN_PACE_RECORD_M
+            if a["type"] == kind and a["stats"]["distance_m"] >= minimum
         )
         best = min(eligible, key=lambda a: a["stats"]["pace_s_per_km"], default=None)
         return record(best, "pace_s_per_km")
@@ -136,12 +141,14 @@ def personal_bests(activities, days):
     active_days = sorted((d for d in days if d["steps"] > 0), key=lambda d: d["date"])
     best_day = max(active_days, key=lambda d: d["steps"], default=None)
     return {
-        "longest_distance_m": most("distance_m"),
-        "longest_moving_time_s": most("moving_time_s"),
+        "longest_distance_m": most("distance_m", on_foot),
+        "longest_moving_time_s": most("moving_time_s", on_foot),
         "most_steps_in_a_day": best_day
         and {"value": best_day["steps"], "date": best_day["date"]},
         "fastest_walk_s_per_km": fastest("walk"),
         "fastest_run_s_per_km": fastest("run"),
+        "longest_ride_m": most("distance_m", rides),
+        "fastest_ride_s_per_km": fastest("cycle", MIN_RIDE_RECORD_M),
     }
 
 
