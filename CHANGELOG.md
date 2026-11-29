@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 - 2026-11-29
+
 - Daily step goal with progress on the dashboard and in the API
 - Chart of the last seven days against the goal
 - Chart of average daily steps over six months

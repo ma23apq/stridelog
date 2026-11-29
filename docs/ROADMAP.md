@@ -9,7 +9,7 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 - [x] GPX import, simulator and dashboard
 - [x] Tests and continuous integration workflow
 
-## v0.2 Health features (current)
+## v0.2 Health features
 
 - [x] Daily step goal and progress
 - [x] Weekly step chart
@@ -18,7 +18,7 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 - [x] GPX export
 - [x] Test coverage report
 
-## v0.3 Ready for a phone
+## v0.3 Ready for a phone (current)
 
 - [ ] Cache activity statistics
 - [ ] Token authentication
