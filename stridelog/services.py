@@ -8,6 +8,9 @@ from flask import current_app
 from . import db
 from .stats import compute_stats
 
+# Short activities give unreliable average pace, so they cannot set a pace record.
+MIN_PACE_RECORD_M = 1000
+
 
 def activity_view(row, profile=None, points=None):
     points = db.get_points(row["id"]) if points is None else points
@@ -90,3 +93,49 @@ def last_week(days, now=None):
         count = steps.get(date, 0)
         week.append({"date": date, "steps": count} | goal_progress(count, goal))
     return week
+
+
+def personal_bests(activities, days):
+    """Best results so far. A record is None until something qualifies for it.
+
+    A tie keeps the earlier result, because that is when the record was set.
+    """
+    zone = ZoneInfo(current_app.config["TIMEZONE"])
+    moved = sorted(
+        (a for a in activities if a["stats"]["distance_m"] > 0),
+        key=lambda a: (a["started_at"], a["id"]),
+    )
+
+    def record(activity, key):
+        if activity is None:
+            return None
+        started = datetime.fromisoformat(activity["started_at"])
+        return {
+            "value": activity["stats"][key],
+            "activity_id": activity["id"],
+            "name": activity["name"],
+            "date": started.astimezone(zone).date().isoformat(),
+        }
+
+    def most(key):
+        return record(max(moved, key=lambda a: a["stats"][key], default=None), key)
+
+    def fastest(kind):
+        eligible = (
+            a
+            for a in moved
+            if a["type"] == kind and a["stats"]["distance_m"] >= MIN_PACE_RECORD_M
+        )
+        best = min(eligible, key=lambda a: a["stats"]["pace_s_per_km"], default=None)
+        return record(best, "pace_s_per_km")
+
+    active_days = sorted((d for d in days if d["steps"] > 0), key=lambda d: d["date"])
+    best_day = max(active_days, key=lambda d: d["steps"], default=None)
+    return {
+        "longest_distance_m": most("distance_m"),
+        "longest_moving_time_s": most("moving_time_s"),
+        "most_steps_in_a_day": best_day
+        and {"value": best_day["steps"], "date": best_day["date"]},
+        "fastest_walk_s_per_km": fastest("walk"),
+        "fastest_run_s_per_km": fastest("run"),
+    }

@@ -16,6 +16,7 @@ the [roadmap](docs/ROADMAP.md).
 - Daily totals, route drawing and a simulated walk for demos
 - Adjustable daily step goal with progress
 - Seven-day step chart
+- Personal bests for distance, time, daily steps and pace
 - JSON API ready for a mobile client
 - No third-party map or analytics services
 

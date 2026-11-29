@@ -112,6 +112,13 @@ def summary():
     return jsonify(days=services.daily_summary())
 
 
+@bp.get("/records")
+def records():
+    activities = services.all_activities()
+    days = services.daily_summary(activities)
+    return jsonify(records=services.personal_bests(activities, days))
+
+
 @bp.get("/week")
 def week():
     return jsonify(days=services.last_week(services.daily_summary()))

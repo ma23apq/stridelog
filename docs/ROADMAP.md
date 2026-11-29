@@ -14,13 +14,13 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 - [x] Daily step goal and progress
 - [x] Weekly step chart
 - [ ] Monthly chart
-- [ ] Personal bests
+- [x] Personal bests
 - [ ] GPX export
-- [ ] Cache activity statistics
 - [ ] Test coverage report
 
 ## v0.3 Ready for a phone
 
+- [ ] Cache activity statistics
 - [ ] Token authentication
 - [ ] HTTPS deployment guide
 - [ ] Validate the filter against real recorded walks
