@@ -2,11 +2,14 @@
 
 ## Unreleased
 
-- Activity statistics are cached, so the dashboard loads faster
-- Cycling activity type with speed, calories and its own records
-- Optional password protection for the dashboard
-- Public server settings and an HTTPS deployment guide
+## 0.3.0 - 2026-11-29
+
 - **Breaking:** the API now requires a token, managed with `flask token`
+- Cycling activity type with speed, calories and its own records
+- Activity statistics are cached, so the dashboard loads faster
+- Optional password protection for the dashboard
+- Public server settings and an HTTPS deployment guide (not yet tested on a
+  live host)
 
 ## 0.2.0 - 2026-11-29
 
