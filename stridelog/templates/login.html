@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Log in · StrideLog{% endblock %}
+{% block content %}
+<h1>Log in</h1>
+<section>
+  <form method="post" action="{{ url_for('web.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <button>Log in</button>
+  </form>
+</section>
+{% endblock %}

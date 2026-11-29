@@ -7,7 +7,15 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header><a href="{{ url_for('web.index') }}">StrideLog</a></header>
+  <header>
+    <a href="{{ url_for('web.index') }}">StrideLog</a>
+    {% if is_logged_in() %}
+    <form method="post" action="{{ url_for('web.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button>Log out</button>
+    </form>
+    {% endif %}
+  </header>
   <main>
     {% for message in get_flashed_messages() %}
       <p class="flash" role="status">{{ message }}</p>
