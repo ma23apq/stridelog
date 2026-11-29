@@ -1,5 +1,6 @@
 """SQLite storage."""
 
+import json
 import sqlite3
 from datetime import datetime
 
@@ -32,6 +33,11 @@ CREATE TABLE IF NOT EXISTS profile (
 CREATE TABLE IF NOT EXISTS goal (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     daily_steps INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS stats_cache (
+    activity_id INTEGER PRIMARY KEY REFERENCES activity (id) ON DELETE CASCADE,
+    cache_key TEXT NOT NULL,
+    result TEXT NOT NULL
 );
 """
 
@@ -142,6 +148,35 @@ def get_points(activity_id):
         )
         for row in rows
     ]
+
+
+def count_points():
+    """Return {activity_id: number of points} for activities that have points."""
+    rows = get_db().execute(
+        "SELECT activity_id, COUNT(*) AS total FROM point GROUP BY activity_id"
+    )
+    return {row["activity_id"]: row["total"] for row in rows}
+
+
+def get_cached_results():
+    """Return {activity_id: (cache_key, result)} for every cached activity."""
+    rows = get_db().execute("SELECT * FROM stats_cache")
+    return {
+        row["activity_id"]: (row["cache_key"], json.loads(row["result"]))
+        for row in rows
+    }
+
+
+def save_cached_results(results):
+    """Save (activity_id, cache_key, result) tuples in one transaction."""
+    connection = get_db()
+    with connection:
+        # Skips any activity that was deleted while we were calculating.
+        connection.executemany(
+            "INSERT OR REPLACE INTO stats_cache "
+            "SELECT id, ?, ? FROM activity WHERE id = ?",
+            [(key, json.dumps(result), ident) for ident, key, result in results],
+        )
 
 
 def delete_activity(activity_id):

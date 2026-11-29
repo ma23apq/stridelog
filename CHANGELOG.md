@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Activity statistics are cached, so the dashboard loads faster
+
 ## 0.2.0 - 2026-11-29
 
 - Daily step goal with progress on the dashboard and in the API
