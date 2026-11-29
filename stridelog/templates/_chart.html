@@ -1,0 +1,17 @@
+{% macro bar_chart(chart) %}
+<p class="key"><span aria-hidden="true"></span> Daily goal: {{ "{:,}".format(chart.goal) }}</p>
+<div class="chart">
+  <div class="goal-line" style="bottom: {{ chart.goal_height }}%"></div>
+  {% for bar in chart.bars %}
+  <div class="column" tabindex="0" aria-label="{{ bar.description }}">
+    <div class="bar" style="height: {{ bar.height }}%">
+      {% if bar.show_value %}<span class="value">{{ "{:,}".format(bar.value) }}</span>{% endif %}
+    </div>
+    <span class="tip" aria-hidden="true">{{ bar.title }}<br>{{ "{:,}".format(bar.value) }} {{ bar.unit }}<br>{{ bar.goal_percent }}% of goal</span>
+  </div>
+  {% endfor %}
+</div>
+<div class="days" aria-hidden="true">
+  {% for bar in chart.bars %}<span>{{ bar.label }}</span>{% endfor %}
+</div>
+{% endmacro %}

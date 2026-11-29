@@ -145,6 +145,11 @@ def records():
     return jsonify(records=services.personal_bests(activities, days))
 
 
+@bp.get("/months")
+def months():
+    return jsonify(months=services.last_months(services.daily_summary()))
+
+
 @bp.get("/week")
 def week():
     return jsonify(days=services.last_week(services.daily_summary()))

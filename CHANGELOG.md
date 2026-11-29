@@ -4,6 +4,7 @@
 
 - Daily step goal with progress on the dashboard and in the API
 - Chart of the last seven days against the goal
+- Chart of average daily steps over six months
 - Personal bests on the dashboard and in the API
 - Download any activity as a GPX file
 - Fix: importing an already saved track no longer counts it twice

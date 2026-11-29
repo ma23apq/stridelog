@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_chart.html" import bar_chart %}
 {% block content %}
 <h1>Your activity</h1>
 
@@ -17,21 +18,13 @@
 <section>
   <h2>Last 7 days</h2>
   <p>{{ "{:,}".format(chart.total) }} estimated steps. Goal reached on {{ chart.days_met }} of 7 days.</p>
-  <p class="key"><span aria-hidden="true"></span> Daily goal: {{ "{:,}".format(chart.goal) }}</p>
-  <div class="chart">
-    <div class="goal-line" style="bottom: {{ chart.goal_height }}%"></div>
-    {% for bar in chart.bars %}
-    <div class="column" tabindex="0" aria-label="{{ bar.date }}: {{ bar.steps }} estimated steps">
-      <div class="bar" style="height: {{ bar.height }}%">
-        {% if bar.show_value %}<span class="value">{{ "{:,}".format(bar.steps) }}</span>{% endif %}
-      </div>
-      <span class="tip" aria-hidden="true">{{ bar.label }}<br>{{ "{:,}".format(bar.steps) }} steps<br>{{ bar.goal_percent }}% of goal</span>
-    </div>
-    {% endfor %}
-  </div>
-  <div class="days" aria-hidden="true">
-    {% for bar in chart.bars %}<span>{{ bar.label }}</span>{% endfor %}
-  </div>
+  {{ bar_chart(chart) }}
+</section>
+
+<section>
+  <h2>Last 6 months</h2>
+  <p>Average estimated steps a day. Days without activity count as zero; this month is averaged up to today.</p>
+  {{ bar_chart(months) }}
 </section>
 
 <section>

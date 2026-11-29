@@ -13,7 +13,7 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 
 - [x] Daily step goal and progress
 - [x] Weekly step chart
-- [ ] Monthly chart
+- [x] Monthly chart
 - [x] Personal bests
 - [x] GPX export
 - [ ] Test coverage report
