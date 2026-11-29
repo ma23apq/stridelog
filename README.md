@@ -28,6 +28,7 @@ Both screenshots use simulated walks, not real location data.
 - Seven-day and six-month step charts
 - Personal bests for distance, time, daily steps and pace
 - JSON API with token authentication, ready for a mobile client
+- Optional password for the dashboard
 - No third-party map or analytics services
 
 ## Quick start
@@ -49,8 +50,8 @@ Open <http://localhost:5000> and press **Add a simulated walk**.
 2. In the Linux terminal: `sudo apt update && sudo apt install -y python3-venv git`
 3. Copy the project into **Linux files**, `cd` into it and follow the quick start.
 4. If `localhost` does not load, run `flask --app stridelog run --host=0.0.0.0`
-   and open <http://penguin.linux.test:5000>. Leave ChromeOS port forwarding off,
-   because the app has no login yet.
+   and open <http://penguin.linux.test:5000>. Leave ChromeOS port forwarding off
+   until HTTPS is set up.
 
 ## Development
 
@@ -59,6 +60,15 @@ pytest
 pytest --cov          # with a coverage report
 ruff check .
 ruff format --check .
+```
+
+## Password protection
+
+The dashboard is open by default for local use. To require a password:
+
+```bash
+flask --app stridelog password set      # at least 10 characters
+flask --app stridelog password remove
 ```
 
 ## Configuration

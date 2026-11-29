@@ -22,7 +22,7 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 
 - [x] Cache activity statistics
 - [x] Token authentication for the API
-- [ ] Dashboard login
+- [x] Dashboard login
 - [ ] HTTPS deployment guide
 - [ ] Validate the filter against real recorded walks
 - [ ] Cycling activity type

@@ -7,6 +7,7 @@ from math import cos, radians
 from flask import (
     Blueprint,
     abort,
+    current_app,
     flash,
     redirect,
     render_template,
@@ -15,7 +16,7 @@ from flask import (
     url_for,
 )
 
-from . import db, services
+from . import auth, db, services
 from .api import clean_details, gpx_download
 from .gpx import parse_gpx
 from .models import ValidationError, parse_number, parse_step_goal
@@ -31,9 +32,29 @@ def csrf_token():
     return session["csrf_token"]
 
 
+def is_logged_in():
+    marker = auth.session_marker()
+    return marker is not None and session.get("login") == marker
+
+
 @bp.app_context_processor
-def inject_csrf_token():
-    return {"csrf_token": csrf_token}
+def inject_template_helpers():
+    return {"csrf_token": csrf_token, "is_logged_in": is_logged_in}
+
+
+# Runs before the form token check, so strangers are always sent to the login page.
+@bp.before_request
+def require_login():
+    if request.endpoint == "web.login" or auth.session_marker() is None:
+        return None
+    return None if is_logged_in() else redirect(url_for("web.login"))
+
+
+@bp.after_request
+def do_not_cache(response):
+    # Stops the browser showing private pages again after logging out.
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @bp.before_request
@@ -148,6 +169,33 @@ def record_rows(records):
         for key, (title, show) in formats.items()
         if records[key]
     ]
+
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    if auth.session_marker() is None or is_logged_in():
+        return redirect(url_for("web.index"))
+    if request.method == "GET":
+        return render_template("login.html")
+
+    throttle = current_app.extensions["login_throttle"]
+    if throttle.is_locked():
+        flash("Too many attempts. Wait five minutes and try again.")
+        return render_template("login.html"), 429
+    if not auth.password_matches(request.form.get("password", "")):
+        throttle.record_failure()
+        flash("Wrong password.")
+        return render_template("login.html"), 401
+    throttle.reset()
+    session.clear()
+    session["login"] = auth.session_marker()
+    return redirect(url_for("web.index"))
+
+
+@bp.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("web.login"))
 
 
 @bp.get("/")

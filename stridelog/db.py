@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS goal (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     daily_steps INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS login (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    password_hash TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS api_token (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -241,6 +245,26 @@ def delete_token(token_id):
     connection = get_db()
     with connection:
         cursor = connection.execute("DELETE FROM api_token WHERE id = ?", (token_id,))
+    return cursor.rowcount > 0
+
+
+def get_password_hash():
+    row = get_db().execute("SELECT password_hash FROM login WHERE id = 1").fetchone()
+    return row["password_hash"] if row else None
+
+
+def save_password_hash(password_hash):
+    connection = get_db()
+    with connection:
+        connection.execute(
+            "INSERT OR REPLACE INTO login VALUES (1, ?)", (password_hash,)
+        )
+
+
+def delete_password_hash():
+    connection = get_db()
+    with connection:
+        cursor = connection.execute("DELETE FROM login")
     return cursor.rowcount > 0
 
 

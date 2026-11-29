@@ -18,6 +18,7 @@ def create_app(test_config=None):
         DATABASE=str(Path(app.instance_path) / "stridelog.sqlite"),
         TIMEZONE=os.environ.get("STRIDELOG_TIMEZONE", "Europe/London"),
         MAX_CONTENT_LENGTH=5 * 1024 * 1024,
+        SESSION_COOKIE_SAMESITE="Lax",
         # Rejecting unknown Host headers protects a local server from DNS rebinding.
         TRUSTED_HOSTS=["localhost", "127.0.0.1", "penguin.linux.test"],
     )
@@ -27,6 +28,8 @@ def create_app(test_config=None):
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     db.init_app(app)
     app.cli.add_command(auth.token_cli)
+    app.cli.add_command(auth.password_cli)
+    app.extensions["login_throttle"] = auth.LoginThrottle()
     app.register_blueprint(api.bp)
     app.register_blueprint(web.bp)
     return app
