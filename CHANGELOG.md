@@ -7,6 +7,7 @@
 - Chart of average daily steps over six months
 - Personal bests on the dashboard and in the API
 - Download any activity as a GPX file
+- Test coverage report in continuous integration
 - Fix: importing an already saved track no longer counts it twice
 - Fix: a name with invalid Unicode is rejected instead of crashing the server
 

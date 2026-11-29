@@ -1,5 +1,7 @@
 # StrideLog
 
+[![CI](https://github.com/ma23apq/stridelog/actions/workflows/ci.yml/badge.svg)](https://github.com/ma23apq/stridelog/actions/workflows/ci.yml)
+
 A local-first GPS activity tracker built with Python and Flask. It turns GPS
 points into distance, pace, estimated steps and calories, and keeps your location
 history on your own machine.
@@ -46,6 +48,7 @@ Open <http://localhost:5000> and press **Add a simulated walk**.
 
 ```bash
 pytest
+pytest --cov          # with a coverage report
 ruff check .
 ruff format --check .
 ```
