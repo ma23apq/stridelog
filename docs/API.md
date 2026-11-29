@@ -38,13 +38,17 @@ flask --app stridelog token revoke 1
 | GET    | `/api/profile` | | 200 |
 | PUT    | `/api/profile` | `{"height_cm": 170, "weight_kg": 70}` | 200 |
 
+The activity `type` is `walk`, `run` or `cycle`. Rides always have 0 steps.
+
 Each day in `/api/summary` includes `step_goal`, `goal_percent` and `goal_met`,
 measured against the current goal.
 
 `/api/week` lists the seven days ending today, including days with no steps.
 
 `/api/records` returns personal bests. A record is `null` until something
-qualifies. Pace records need at least 1 km, and a tie keeps the earlier result.
+qualifies. Longest distance and time cover walks and runs; rides have separate
+records. Pace records need at least 1 km (5 km for rides), and a tie keeps the
+earlier result.
 
 Importing a track that is already saved returns 409 with the existing
 `activity_id`.

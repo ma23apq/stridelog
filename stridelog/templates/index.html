@@ -48,7 +48,7 @@
       {% endfor %}
     </table>
   </div>
-  <p>Fastest records are average pace over at least 1 km.</p>
+  <p>Longest distance and time count walks and runs. Fastest records are averages: at least 1 km on foot, or 5 km for a ride.</p>
   {% else %}
   <p>No records yet. Record or import an activity to set your first.</p>
   {% endif %}
@@ -57,6 +57,7 @@
 <section>
   <h2>Recent days</h2>
   {% if days %}
+  <p>Distance, moving time and kcal include rides. Rides add no steps.</p>
   <div class="scroll">
     <table>
       <tr><th>Date</th><th>Steps (est.)</th><th>Goal</th><th>Distance</th><th>Moving time</th><th>kcal (est.)</th></tr>
@@ -100,7 +101,7 @@
   <form method="post" action="{{ url_for('web.upload') }}" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Name <input name="name" maxlength="100"></label>
-    <label>Type <select name="type"><option>walk</option><option>run</option></select></label>
+    <label>Type <select name="type"><option>walk</option><option>run</option><option>cycle</option></select></label>
     <label>File <input type="file" name="file" accept=".gpx" required></label>
     <button>Import</button>
   </form>

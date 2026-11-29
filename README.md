@@ -22,7 +22,8 @@ Both screenshots use simulated walks, not real location data.
 
 - Import GPX files from other GPS apps and watches, and export your own
 - Noise filtering for inaccurate fixes, GPS jumps and standing-still drift
-- Distance, moving time, pace, climb, estimated steps and calories
+- Walks, runs and bike rides
+- Distance, moving time, pace or speed, climb, estimated steps and calories
 - Daily totals, route drawing and a simulated walk for demos
 - Adjustable daily step goal with progress
 - Seven-day and six-month step charts

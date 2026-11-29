@@ -13,9 +13,11 @@ from .geo import haversine_m
 
 MAX_ACCURACY_M = 30.0  # ignore fixes less accurate than this
 MIN_MOVE_M = 6.0  # smaller displacements are treated as jitter
-SMOOTHING_S = 5.0  # average each fix with neighbours this many seconds either side
+# Average each fix with neighbours this many seconds either side. Bikes use less,
+# because a wide window cuts off corners at speed.
+SMOOTHING_S = {"walk": 5.0, "run": 5.0, "cycle": 3.0}
 JUMP_TOLERANCE_M = 12.0  # ordinary GPS scatter allowed on top of the speed limit
-MAX_SPEED_MPS = {"walk": 5.0, "run": 12.0}  # faster than this is a GPS jump
+MAX_SPEED_MPS = {"walk": 5.0, "run": 12.0, "cycle": 25.0}  # faster is a GPS jump
 MIN_MOVING_SPEED_MPS = 0.5  # caps the time counted for a slow segment
 MAX_GAP_S = 120.0  # a longer silence means tracking was interrupted
 RESYNC_AFTER = 3  # consecutive rejected fixes before trusting the new position
@@ -23,6 +25,18 @@ ELEVATION_THRESHOLD_M = 3.0  # smaller climbs are treated as noise
 
 # Stride length as a fraction of height (a common rule of thumb, not a measurement).
 STRIDE_FACTOR = {"walk": 0.415, "run": 0.65}
+
+MPS_PER_MPH = 0.44704
+# (lowest speed in mph, MET) for road cycling, from the 2024 Adult Compendium of
+# Physical Activities, codes 01010 to 01060: https://pacompendium.com/bicycling/
+CYCLING_MET = (
+    (20, 16.8),
+    (16, 12.0),
+    (14, 10.0),
+    (12, 8.0),
+    (10, 6.8),
+    (0, 4.0),
+)
 
 
 @dataclass(frozen=True)
@@ -87,7 +101,7 @@ def split_track(points, max_speed):
     return segments, ignored
 
 
-def smooth(segment):
+def smooth(segment, window_s):
     """Moving average of position over a time window.
 
     The window shrinks near both ends, so the first and last fixes stay put.
@@ -95,7 +109,7 @@ def smooth(segment):
     times = [p.time.timestamp() for p in segment]
     result = []
     for time, point in zip(times, segment, strict=True):
-        half = min(SMOOTHING_S, time - times[0], times[-1] - time)
+        half = min(window_s, time - times[0], times[-1] - time)
         window = segment[
             bisect_left(times, time - half) : bisect_right(times, time + half)
         ]
@@ -118,7 +132,7 @@ def filter_track(points, activity_type="walk"):
     segments = []
     distance = moving = 0.0
     for raw in raw_segments:
-        smoothed = smooth(raw)
+        smoothed = smooth(raw, SMOOTHING_S[activity_type])
         counted = [smoothed[0]]
         for point in smoothed[1:]:
             anchor = counted[-1]
@@ -153,14 +167,24 @@ def elevation_gain_m(segments):
 
 
 def estimate_steps(distance_m, height_cm, activity_type="walk"):
+    if activity_type not in STRIDE_FACTOR:  # cycling takes no steps
+        return 0
     stride_m = height_cm / 100 * STRIDE_FACTOR[activity_type]
     return round(distance_m / stride_m)
 
 
 def estimate_calories(moving_time_s, avg_speed_mps, weight_kg, activity_type="walk"):
-    """Gross energy use from the ACSM walking and running equations (level ground)."""
+    """Gross energy use, ignoring hills and wind.
+
+    Walking and running use the ACSM equations. Cycling uses a MET value for the
+    average speed, where 1 MET is about 1 kcal per kg per hour.
+    """
     if moving_time_s <= 0:
         return 0.0
+    if activity_type == "cycle":
+        mph = avg_speed_mps / MPS_PER_MPH
+        met = next(met for lowest, met in CYCLING_MET if mph >= lowest)
+        return met * weight_kg * moving_time_s / 3600
     metres_per_minute = avg_speed_mps * 60
     cost = 0.1 if activity_type == "walk" else 0.2
     vo2 = cost * metres_per_minute + 3.5  # ml of oxygen per kg per minute

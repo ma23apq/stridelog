@@ -26,7 +26,7 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 - [x] HTTPS deployment guide and safe public settings
 - [ ] Test the deployment guide on a live host
 - [ ] Validate the filter against real recorded walks
-- [ ] Cycling activity type
+- [x] Cycling activity type
 
 ## v0.4 Android app
 
