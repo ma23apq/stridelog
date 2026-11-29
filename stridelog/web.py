@@ -174,7 +174,12 @@ def upload():
             request.form.get("name") or "Imported activity",
             request.form.get("type"),
         )
-        activity_id = db.create_activity(name, kind, parse_gpx(file.read()))
+        points = parse_gpx(file.read())
+        existing = db.find_duplicate(points)
+        if existing is not None:
+            flash("This activity is already saved, so nothing was imported.")
+            return redirect(url_for("web.activity", activity_id=existing))
+        activity_id = db.create_activity(name, kind, points)
     except ValidationError as exc:
         flash(f"Import failed: {exc}")
         return redirect(url_for("web.index"))

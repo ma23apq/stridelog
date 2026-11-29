@@ -117,8 +117,9 @@ def test_daily_summary_uses_local_date(client):
 
 
 def test_summary_adds_activities_on_same_day(client):
-    for _ in range(2):
-        client.post("/api/import", data=gpx_bytes(straight_walk()), content_type=GPX)
+    for step_m in (7.0, 6.5):
+        data = gpx_bytes(straight_walk(step_m=step_m))
+        client.post("/api/import", data=data, content_type=GPX)
     days = client.get("/api/summary").get_json()["days"]
     assert len(days) == 1
     assert days[0]["activities"] == 2
