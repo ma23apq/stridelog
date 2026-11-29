@@ -9,16 +9,18 @@ GPX file / JSON API / simulator
             |
       stats.py    filter noise, compute statistics
             |
-     services.py  activity and daily views
+     services.py  activity and daily views (via cache.py)
         /      \
     api.py    web.py
 ```
 
 ## Decisions
 
-- **Raw points are stored, statistics are computed on read.** Better filtering
-  then improves old activities too. The cost is slower pages as history grows;
-  caching is on the roadmap.
+- **Raw points are stored, and statistics are derived from them.** Better
+  filtering then improves old activities too.
+- **Statistics are cached** the first time they are read. The cache key includes
+  the calculation code, profile, activity type and point count, so a change to
+  any of them causes a recalculation without explicit clearing.
 - **A timestamp is unique within an activity.** A client can retry an upload
   without creating duplicates.
 - **No external map service.** Routes are drawn as SVG, so no location data

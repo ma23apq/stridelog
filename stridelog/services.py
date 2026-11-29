@@ -7,28 +7,31 @@ from zoneinfo import ZoneInfo
 from flask import current_app
 
 from . import db
-from .stats import compute_stats
+from .cache import ResultCache
 
 # Short activities give unreliable average pace, so they cannot set a pace record.
 MIN_PACE_RECORD_M = 1000
 
 
-def activity_view(row, profile=None, points=None):
-    points = db.get_points(row["id"]) if points is None else points
-    stats = compute_stats(points, profile or db.get_profile(), row["type"])
-    return {
-        "id": row["id"],
-        "name": row["name"],
-        "type": row["type"],
-        "started_at": points[0].time.isoformat() if points else None,
-        "stats": stats.to_dict(),
-    }
+def _view(row, profile, cache):
+    details = {"id": row["id"], "name": row["name"], "type": row["type"]}
+    return details | cache.get(row, profile)
+
+
+def activity_view(row):
+    cache = ResultCache()
+    view = _view(row, db.get_profile(), cache)
+    cache.save()
+    return view
 
 
 def all_activities():
     """All activities, newest first; activities without points come last."""
     profile = db.get_profile()
-    views = [activity_view(row, profile) for row in db.list_activities()]
+    rows = db.list_activities()
+    cache = ResultCache()
+    views = [_view(row, profile, cache) for row in rows]
+    cache.save()
     return sorted(views, key=lambda v: v["started_at"] or "", reverse=True)
 
 

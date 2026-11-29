@@ -175,7 +175,7 @@ def activity(activity_id):
     segments = filter_track(points, row["type"])[0]
     return render_template(
         "activity.html",
-        activity=services.activity_view(row, points=points),
+        activity=services.activity_view(row),
         lines=route_lines(segments),
     )
 
