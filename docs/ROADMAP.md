@@ -15,7 +15,7 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 - [x] Weekly step chart
 - [ ] Monthly chart
 - [x] Personal bests
-- [ ] GPX export
+- [x] GPX export
 - [ ] Test coverage report
 
 ## v0.3 Ready for a phone

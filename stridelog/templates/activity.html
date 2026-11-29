@@ -20,6 +20,13 @@
 <p>Not enough movement to draw a route.</p>
 {% endif %}
 
+{% if activity.started_at %}
+<p>
+  <a class="button" href="{{ url_for('api.export_gpx', activity_id=activity.id) }}">Download GPX</a>
+  The file contains your exact locations, so share it with care.
+</p>
+{% endif %}
+
 <form method="post" action="{{ url_for('web.delete', activity_id=activity.id) }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <button class="danger">Delete activity</button>

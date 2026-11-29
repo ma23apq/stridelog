@@ -5,6 +5,8 @@
 - Daily step goal with progress on the dashboard and in the API
 - Chart of the last seven days against the goal
 - Personal bests on the dashboard and in the API
+- Download any activity as a GPX file
+- Fix: a name with invalid Unicode is rejected instead of crashing the server
 
 ## 0.1.0
 
