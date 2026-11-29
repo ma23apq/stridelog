@@ -35,6 +35,33 @@
 </section>
 
 <section>
+  <h2>Personal bests</h2>
+  {% if records %}
+  <div class="scroll">
+    <table>
+      <tr><th>Record</th><th>Best</th><th>Date</th></tr>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.title }}</td>
+        <td><strong>{{ r.text }}</strong></td>
+        <td>
+          {% if r.activity_id %}
+          <a href="{{ url_for('web.activity', activity_id=r.activity_id) }}" title="{{ r.name }}">{{ r.date }}</a>
+          {% else %}
+          {{ r.date }}
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <p>Fastest records are average pace over at least 1 km.</p>
+  {% else %}
+  <p>No records yet. Record or import an activity to set your first.</p>
+  {% endif %}
+</section>
+
+<section>
   <h2>Recent days</h2>
   {% if days %}
   <div class="scroll">

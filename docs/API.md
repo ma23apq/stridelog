@@ -12,6 +12,7 @@ All responses are JSON. Errors look like `{"error": "message"}`.
 | POST   | `/api/import?name=&type=` | GPX, `Content-Type: application/gpx+xml` | 201 |
 | GET    | `/api/summary` | | 200 |
 | GET    | `/api/week` | | 200 |
+| GET    | `/api/records` | | 200 |
 | GET    | `/api/goal` | | 200 |
 | PUT    | `/api/goal` | `{"daily_steps": 8000}`, 100 to 100000 | 200 |
 | GET    | `/api/profile` | | 200 |
@@ -21,6 +22,9 @@ Each day in `/api/summary` includes `step_goal`, `goal_percent` and `goal_met`,
 measured against the current goal.
 
 `/api/week` lists the seven days ending today, including days with no steps.
+
+`/api/records` returns personal bests. A record is `null` until something
+qualifies. Pace records need at least 1 km, and a tie keeps the earlier result.
 
 A point needs `lat`, `lon` and an ISO 8601 `time` with a timezone. `elevation`
 and `accuracy` (both metres) are optional.

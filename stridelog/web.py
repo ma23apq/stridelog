@@ -107,6 +107,28 @@ def week_chart(week):
     }
 
 
+def record_rows(records):
+    """Turn personal bests into readable table rows, skipping empty records."""
+    formats = {
+        "longest_distance_m": ("Longest distance", format_km),
+        "longest_moving_time_s": ("Longest moving time", format_duration),
+        "most_steps_in_a_day": ("Most steps in a day (est.)", "{:,}".format),
+        "fastest_walk_s_per_km": (
+            "Fastest walk",
+            lambda pace: f"{format_duration(pace)} per km",
+        ),
+        "fastest_run_s_per_km": (
+            "Fastest run",
+            lambda pace: f"{format_duration(pace)} per km",
+        ),
+    }
+    return [
+        records[key] | {"title": title, "text": show(records[key]["value"])}
+        for key, (title, show) in formats.items()
+        if records[key]
+    ]
+
+
 @bp.get("/")
 def index():
     activities = services.all_activities()
@@ -117,6 +139,7 @@ def index():
         days=days[:7],
         today=services.today_progress(days),
         chart=week_chart(services.last_week(days)),
+        records=record_rows(services.personal_bests(activities, days)),
         profile=db.get_profile(),
     )
 
