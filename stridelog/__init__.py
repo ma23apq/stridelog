@@ -7,7 +7,7 @@ from flask import Flask
 
 from . import api, auth, db, web
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 LOCAL_HOSTS = ["localhost", "127.0.0.1", "penguin.linux.test"]
 MIN_SECRET_KEY_LENGTH = 32
