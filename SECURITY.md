@@ -1,6 +1,6 @@
 # Security
 
-StrideLog v0.1 has **no authentication**. Run it only on your own machine and do
+StrideLog v0.2 has **no authentication**. Run it only on your own machine and do
 not expose it to a network or the internet.
 
 Location history is sensitive. It is stored unencrypted in
