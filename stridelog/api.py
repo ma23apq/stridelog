@@ -1,10 +1,10 @@
 """JSON API. The future Android client will talk to these endpoints."""
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, Response, jsonify, request
 from werkzeug.exceptions import HTTPException
 
 from . import db, services
-from .gpx import parse_gpx
+from .gpx import build_gpx, parse_gpx
 from .models import (
     ACTIVITY_TYPES,
     ValidationError,
@@ -47,6 +47,10 @@ def json_body():
 def clean_details(name, activity_type):
     if not isinstance(name, str) or not 1 <= len(name.strip()) <= 100:
         raise ValidationError("name must be 1 to 100 characters")
+    try:
+        name.encode("utf-8")  # fails for unpaired surrogates, which JSON allows
+    except UnicodeEncodeError as exc:
+        raise ValidationError("name contains invalid characters") from exc
     if activity_type not in ACTIVITY_TYPES:
         raise ValidationError(f"type must be one of: {', '.join(ACTIVITY_TYPES)}")
     return name.strip(), activity_type
@@ -93,6 +97,23 @@ def add_points(activity_id):
     added = db.add_points(activity_id, [parse_point(item) for item in items])
     view = services.activity_view(db.get_activity(activity_id))
     return jsonify(added=added, activity=view), 201
+
+
+@bp.get("/activities/<int:activity_id>/gpx")
+def export_gpx(activity_id):
+    row = db.get_activity(activity_id)
+    if row is None:
+        return error("activity not found", 404)
+    points = db.get_points(activity_id)
+    if not points:
+        return error("activity has no points to export", 404)
+    # The file name avoids user input, so it is always safe in a header.
+    filename = f"stridelog-{points[0].time:%Y-%m-%d}-{activity_id}.gpx"
+    return Response(
+        build_gpx(row["name"], row["type"], points),
+        mimetype=GPX_TYPE,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @bp.post("/import")

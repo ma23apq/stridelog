@@ -10,7 +10,7 @@ the [roadmap](docs/ROADMAP.md).
 
 ## Features
 
-- Import GPX files from other GPS apps and watches
+- Import GPX files from other GPS apps and watches, and export your own
 - Noise filtering for inaccurate fixes, GPS jumps and standing-still drift
 - Distance, moving time, pace, climb, estimated steps and calories
 - Daily totals, route drawing and a simulated walk for demos

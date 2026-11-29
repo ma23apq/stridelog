@@ -135,3 +135,12 @@ def test_profile(client):
 def test_unknown_host_is_rejected(client):
     response = client.get("/api/profile", headers={"Host": "evil.example"})
     assert response.status_code == 400
+
+
+def test_name_with_invalid_unicode_is_rejected(client):
+    response = client.post(
+        "/api/activities",
+        data='{"name": "walk \\ud800"}',
+        content_type="application/json",
+    )
+    assert response.status_code == 400

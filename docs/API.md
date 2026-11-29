@@ -1,6 +1,6 @@
 # API
 
-All responses are JSON. Errors look like `{"error": "message"}`.
+Responses are JSON, except the GPX download. Errors look like `{"error": "message"}`.
 
 | Method | Path | Body | Success |
 | ------ | ---- | ---- | ------- |
@@ -8,6 +8,7 @@ All responses are JSON. Errors look like `{"error": "message"}`.
 | POST   | `/api/activities` | `{"name": "Walk", "type": "walk"}` | 201 |
 | GET    | `/api/activities/<id>` | | 200 |
 | DELETE | `/api/activities/<id>` | | 204 |
+| GET    | `/api/activities/<id>/gpx` | | 200, GPX file |
 | POST   | `/api/activities/<id>/points` | `{"points": [...]}`, 1 to 5000 | 201 |
 | POST   | `/api/import?name=&type=` | GPX, `Content-Type: application/gpx+xml` | 201 |
 | GET    | `/api/summary` | | 200 |
