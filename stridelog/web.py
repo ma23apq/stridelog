@@ -16,7 +16,7 @@ from flask import (
 )
 
 from . import db, services
-from .api import clean_details
+from .api import clean_details, gpx_download
 from .gpx import parse_gpx
 from .models import ValidationError, parse_number, parse_step_goal
 from .simulate import simulate_walk
@@ -178,6 +178,15 @@ def activity(activity_id):
         activity=services.activity_view(row),
         lines=route_lines(segments),
     )
+
+
+@bp.get("/activities/<int:activity_id>/gpx")
+def export_gpx(activity_id):
+    row = db.get_activity(activity_id)
+    points = db.get_points(activity_id) if row else []
+    if not points:
+        abort(404)
+    return gpx_download(row, points)
 
 
 @bp.post("/demo")

@@ -65,4 +65,12 @@ def test_download_missing_or_empty_activity(client):
 
 def test_activity_page_has_download_link(client):
     import_walk(client)
-    assert b'href="/api/activities/1/gpx"' in client.get("/activities/1").data
+    assert b'href="/activities/1/gpx"' in client.get("/activities/1").data
+
+
+def test_dashboard_download_needs_no_token(client, anonymous):
+    assert anonymous.get("/activities/1/gpx").status_code == 404
+    import_walk(client)
+    response = anonymous.get("/activities/1/gpx")
+    assert response.status_code == 200
+    assert response.data == client.get("/api/activities/1/gpx").data

@@ -22,7 +22,7 @@
 
 {% if activity.started_at %}
 <p>
-  <a class="button" href="{{ url_for('api.export_gpx', activity_id=activity.id) }}">Download GPX</a>
+  <a class="button" href="{{ url_for('web.export_gpx', activity_id=activity.id) }}">Download GPX</a>
   The file contains your exact locations, so share it with care.
 </p>
 {% endif %}

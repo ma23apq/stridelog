@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Activity statistics are cached, so the dashboard loads faster
+- **Breaking:** the API now requires a token, managed with `flask token`
 
 ## 0.2.0 - 2026-11-29
 

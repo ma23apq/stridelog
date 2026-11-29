@@ -21,7 +21,8 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 ## v0.3 Ready for a phone (current)
 
 - [x] Cache activity statistics
-- [ ] Token authentication
+- [x] Token authentication for the API
+- [ ] Dashboard login
 - [ ] HTTPS deployment guide
 - [ ] Validate the filter against real recorded walks
 - [ ] Cycling activity type

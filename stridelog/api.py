@@ -3,7 +3,7 @@
 from flask import Blueprint, Response, jsonify, request
 from werkzeug.exceptions import HTTPException
 
-from . import db, services
+from . import auth, db, services
 from .gpx import build_gpx, parse_gpx
 from .models import (
     ACTIVITY_TYPES,
@@ -32,6 +32,15 @@ def handle_validation_error(exc):
 @bp.errorhandler(HTTPException)
 def handle_http_error(exc):
     return error(exc.description, exc.code)
+
+
+@bp.before_request
+def require_token():
+    if not auth.is_authorised(request.headers.get("Authorization")):
+        response, status = error("a valid API token is required", 401)
+        response.headers["WWW-Authenticate"] = "Bearer"
+        return response, status
+    return None
 
 
 def json_body():
@@ -107,8 +116,13 @@ def export_gpx(activity_id):
     points = db.get_points(activity_id)
     if not points:
         return error("activity has no points to export", 404)
+    return gpx_download(row, points)
+
+
+def gpx_download(row, points):
+    """A response that downloads an activity as a GPX file."""
     # The file name avoids user input, so it is always safe in a header.
-    filename = f"stridelog-{points[0].time:%Y-%m-%d}-{activity_id}.gpx"
+    filename = f"stridelog-{points[0].time:%Y-%m-%d}-{row['id']}.gpx"
     return Response(
         build_gpx(row["name"], row["type"], points),
         mimetype=GPX_TYPE,
