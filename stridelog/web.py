@@ -45,7 +45,12 @@ def inject_template_helpers():
 # Runs before the form token check, so strangers are always sent to the login page.
 @bp.before_request
 def require_login():
-    if request.endpoint == "web.login" or auth.session_marker() is None:
+    if auth.session_marker() is None:
+        if current_app.config["PUBLIC"]:
+            # Never show an unprotected dashboard on a public server.
+            abort(503, "Set a password first: flask --app stridelog password set")
+        return None
+    if request.endpoint == "web.login":
         return None
     return None if is_logged_in() else redirect(url_for("web.login"))
 

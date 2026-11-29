@@ -7,6 +7,10 @@ reach the app, and do not expose it to the internet without HTTPS:
 flask --app stridelog password set
 ```
 
+Setting `STRIDELOG_PUBLIC_HOSTS` turns on public mode: it requires a long secret
+key, closes the dashboard until a password is set and sends cookies only over
+HTTPS. See [deployment](docs/DEPLOYMENT.md).
+
 The JSON API always needs a token. After five wrong passwords, logins pause for
 five minutes. This limit is shared by all visitors and resets on restart.
 Logging out clears the cookie in that browser; changing the password ends every

@@ -4,6 +4,7 @@
 
 - Activity statistics are cached, so the dashboard loads faster
 - Optional password protection for the dashboard
+- Public server settings and an HTTPS deployment guide
 - **Breaking:** the API now requires a token, managed with `flask token`
 
 ## 0.2.0 - 2026-11-29

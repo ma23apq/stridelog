@@ -77,11 +77,13 @@ flask --app stridelog password remove
 | ---------------------- | --------------- | ---------------------------------- |
 | `STRIDELOG_TIMEZONE`   | `Europe/London` | Which calendar day a walk counts in |
 | `STRIDELOG_SECRET_KEY` | random          | Keeps web sessions valid on restart |
+| `STRIDELOG_PUBLIC_HOSTS` | none          | Host names of a public server       |
 
 ## Documentation
 
 - [Architecture and accuracy](docs/ARCHITECTURE.md)
 - [API reference](docs/API.md)
+- [Deploying with HTTPS](docs/DEPLOYMENT.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
