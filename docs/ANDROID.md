@@ -1,0 +1,189 @@
+# Android app plan (v0.4)
+
+Written on 1 December 2026. No app code exists yet. Update this file when a
+decision changes.
+
+## Goal
+
+Record a real walk, run or ride on an Android phone with the screen off, upload
+it to StrideLog over HTTPS, and compare the phone's step sensor with the
+distance-based estimate.
+
+Test phone: Android 13.
+
+## Decisions
+
+| Topic | Choice | Reason and cost |
+| ----- | ------ | --------------- |
+| Language | Kotlin | Android documents background location for it directly. Adds a second language. |
+| Server | PythonAnywhere | Uploads work on any network over HTTPS. Location history is stored on a third-party server. |
+| Screens | Jetpack Compose | Android's modern UI toolkit. |
+| Location | Android `LocationManager`, GPS provider | No Google Play services dependency. May use more battery than Google's fused provider. |
+| Phone storage | SQLite through `SQLiteOpenHelper` | Few dependencies, like the server. |
+| Uploads | WorkManager and `HttpsURLConnection` | Retries survive an app restart. |
+| Oldest Android | 10 (API 29) | One permission model for step counting. Newest stable target at setup. |
+| Code location | `android/` in this repository | One issue list and one roadmap. |
+
+Python was considered. On 1 December 2026 the
+[Flet location page](https://flet.dev/docs/services/geolocator/) listed
+permissions but did not describe tracking with the screen off, and the
+[Kivy background service page](https://github.com/kivy/kivy/wiki/Background-Service-using-P4A-android.service)
+was last edited in 2021. This is not proof that Python cannot do it. BeeWare was
+not evaluated.
+
+## Scope
+
+In v0.4:
+
+- Start and stop a walk, run or ride
+- Recording that continues with the screen off, with a visible notification
+- Walks saved on the phone first, then uploaded, with retries
+- Step sensor count for each walk and run
+- Settings for the server address and API token
+- Share a recording as a GPX file, including accuracy in StrideLog's GPX
+  extension so imports are filtered correctly
+
+Not in v0.4: maps, pause, automatic activity detection, statistics calculated on
+the phone, the Play Store and an iPhone app.
+
+## How it fits together
+
+```
+Android phone                                   PythonAnywhere
+  screen        start / stop                      Flask API
+  service       GPS fix about once a second           |
+  database      points and step readings            SQLite
+  uploader  ------------- HTTPS + token ------->      |
+                                                   dashboard  <-- any browser
+```
+
+The server stays the only place that filters points and calculates statistics, so
+improving `stats.py` also improves old recordings.
+
+## Permissions
+
+| Permission | Why | If refused |
+| ---------- | --- | ---------- |
+| Precise location (requested with approximate) | GPS fixes | Recording is disabled. Approximate fixes would fail the 30 m filter. |
+| Foreground service and its location type | Keep recording in the background | Declared in the app, no prompt |
+| Notifications (Android 13) | Show the recording notice | Recording still works; the notice is missing from the drawer |
+| Physical activity | Step sensor | Walks are recorded without sensor steps |
+| Internet | Upload | Declared in the app, no prompt |
+
+Background location ("Allow all the time") is not requested. Recording starts
+from the visible app and runs as a location foreground service. See Android's
+[location permissions](https://developer.android.com/develop/sensors-and-location/location/permissions),
+[service types](https://developer.android.com/develop/background-work/services/fgs/service-types)
+and
+[notification permission](https://developer.android.com/develop/ui/views/notifications/notification-permission).
+
+## Server changes
+
+Both are added with tests before the app needs them. Each uses a new table, so
+existing databases need no migration.
+
+1. **Safe retry when creating an activity.** `POST /api/activities` accepts an
+   optional `client_id` (a UUID made by the phone). Repeating it returns the
+   existing activity with status 200 instead of creating a second one. Point
+   uploads are already safe to repeat.
+2. **Sensor steps.** `PUT /api/activities/<id>/sensor-steps` with
+   `{"steps": 1234}`. The activity page shows it beside the estimate. Daily totals
+   keep using the estimate until real walks show which is better.
+
+## Upload rules
+
+After **Stop**: create the activity, send points in batches of 500, then send
+sensor steps. The phone keeps the recording until the user deletes it.
+
+| Result | Action |
+| ------ | ------ |
+| No network or server error (5xx) | Retry with increasing delays |
+| 401 | Stop and ask the user to check the token |
+| 404 for a created activity | It was deleted on the server; do not recreate it |
+| Other 4xx | Mark as failed and show the message; keep the data |
+
+## Step sensor
+
+Android's step counter reports the
+[total since the phone restarted](https://developer.android.com/health-and-fitness/fitness/basic-app/read-step-count-data).
+The app saves readings during a recording and uses the difference. If the phone
+restarts, or has no step sensor, the walk has no sensor count. Rides never do.
+
+## Privacy and security
+
+- The app accepts only `https://` server addresses.
+- The token is encrypted with a key held in the Android Keystore, and Android
+  backup is switched off for the app.
+- Logs never contain coordinates or the token.
+- Real recordings, GPX files, screenshots of routes, signing keys and passwords
+  are never committed.
+- Revoke a lost phone's token: find its number with
+  `flask --app stridelog token list`, then run
+  `flask --app stridelog token revoke NUMBER`.
+
+## Build and install
+
+Android Studio is not used: the Chromebook's Linux disk is small. GitHub Actions
+runs the unit tests and lint, then builds the APK with
+[`gradle/actions/setup-gradle`](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md).
+
+- Android only updates an installed app if the new APK is
+  [signed with the same certificate](https://developer.android.com/studio/publish/app-signing).
+  Create one key, keep a private backup, and store it as encrypted GitHub Actions
+  secrets. Add `*.jks`, `*.keystore` and `keystore.properties` to `.gitignore`
+  before creating it. Pull requests from forks get no secrets.
+- Test builds are published as GitHub pre-releases. On the phone, download the APK
+  and allow the browser to install it.
+- Google's
+  [developer verification](https://developer.android.com/blog/posts/android-developer-verification-rolling-out-to-all-developers-on-play-console-and-android-developer-console)
+  was scheduled to start on 30 September 2026 in Brazil, Indonesia, Singapore
+  and Thailand, and to reach other countries in 2027 or later. Google says
+  unregistered apps can still be installed through ADB or an advanced option, and
+  offers free limited accounts (up to 20 devices). Check again before v1.0.
+
+## iPhone
+
+There is no iPhone app in this plan. With a free Apple account, installing your
+own app needs [Xcode](https://developer.apple.com/support/compare-memberships),
+which runs on a Mac, and the install expires after seven days. The iPhone can open the dashboard
+in its browser. It can also record the same walk in another app that exports GPX,
+as a second opinion.
+
+## Milestones
+
+One issue and one pull request each, in this order.
+
+| # | Work | Done when |
+| - | ---- | --------- |
+| 1 | Deploy the server using [the guide](DEPLOYMENT.md) | The dashboard opens on the phone over HTTPS, a token request succeeds, and the guide is corrected |
+| 2 | App skeleton, signing and CI | A signed APK from GitHub installs, and a second build updates it |
+| 3 | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
+| 4 | Server changes above | Tests cover repeated creation and sensor steps; live server updated |
+| 5 | Settings and uploads | A walk recorded offline uploads once after reconnecting, with no duplicate |
+| 6 | Step sensor | Sensor and estimated steps appear on the activity page |
+| 7 | Field testing and release 0.4.0 | The checks below are recorded in `ARCHITECTURE.md` |
+
+## Testing
+
+Automatic, in CI: batching, retry decisions, upload payloads and step differences
+as plain Kotlin unit tests; server changes with `pytest`.
+
+By hand, on the phone: refused permissions, screen off, app swiped away,
+aeroplane mode, restart during a recording, and battery used in an hour.
+
+Real walks (publish only totals and percentages, never routes or place names):
+
+1. A route of independently known length, at least three times. Proposed target:
+   distance within 5%.
+2. A hand count of 500 steps, compared with the sensor and the estimate.
+3. Ten minutes standing still, to measure false distance.
+
+## Risks
+
+| Risk | Response |
+| ---- | -------- |
+| The phone maker's battery saving stops recording | Test in milestone 3; document the setting needed |
+| There is no local Android build | CI compiles every change; expect fix-up commits in early milestones |
+| No computer debugger on the phone | Keep a shareable app log without personal data; try wireless debugging if needed |
+| The free web app expires monthly | Extend it from the PythonAnywhere Web tab; unsent walks stay on the phone |
+| Real GPS behaves unlike the simulator | Keep raw points and tune `stats.py` after milestone 7 |

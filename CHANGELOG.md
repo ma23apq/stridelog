@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Plan for the Android app
+
 ## 0.3.0 - 2026-11-29
 
 - **Breaking:** the API now requires a token, managed with `flask token`
