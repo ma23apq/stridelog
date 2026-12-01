@@ -85,6 +85,7 @@ flask --app stridelog password remove
 - [Architecture and accuracy](docs/ARCHITECTURE.md)
 - [API reference](docs/API.md)
 - [Deploying with HTTPS](docs/DEPLOYMENT.md)
+- [Android app plan](docs/ANDROID.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
