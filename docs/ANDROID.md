@@ -155,7 +155,7 @@ One issue and one pull request each, in this order.
 
 | # | Work | Done when |
 | - | ---- | --------- |
-| 1 | Deploy the server using [the guide](DEPLOYMENT.md) | The dashboard opens on the phone over HTTPS, a token request succeeds, and the guide is corrected |
+| 1 (done) | Deploy the server using [the guide](DEPLOYMENT.md) | The dashboard opens on the phone over HTTPS, a token request succeeds, and the guide is corrected |
 | 2 | App skeleton, signing and CI | A signed APK from GitHub installs, and a second build updates it |
 | 3 | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
 | 4 | Server changes above | Tests cover repeated creation and sensor steps; live server updated |

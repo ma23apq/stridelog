@@ -2,7 +2,9 @@
 
 This guide puts StrideLog on [PythonAnywhere](https://www.pythonanywhere.com),
 which gives each web app an HTTPS address and keeps files such as the SQLite
-database. It has **not yet been tested on a live account**.
+database. It was followed on a free account on the main (US) system on
+1 December 2026: the login page, the locked API and a token request all worked
+over HTTPS.
 
 ## Before you start
 
