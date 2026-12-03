@@ -10,3 +10,13 @@ instance/
 # Personal location data must never be committed.
 *.gpx
 *.sqlite
+
+# Android: signing keys and build output must never be committed.
+*.jks
+*.keystore
+keystore.properties
+local.properties
+android/.gradle/
+android/build/
+android/app/build/
+.idea/
