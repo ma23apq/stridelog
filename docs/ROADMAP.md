@@ -32,7 +32,7 @@ See the [Android plan](ANDROID.md) for decisions and when each item is done.
 
 - [x] Choose the technology (Kotlin, or a Python framework) and record why
 - [x] Test the deployment guide on a live host
-- [ ] Build a signed APK in GitHub Actions
+- [x] Build a signed APK in GitHub Actions
 - [ ] Background location using a foreground service, with GPX sharing
 - [ ] Safe activity creation and sensor steps in the API
 - [ ] Offline queue with retried uploads
