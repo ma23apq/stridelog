@@ -4,6 +4,8 @@
 
 - Plan for the Android app
 - The deployment guide is now tested on a live PythonAnywhere free account
+- Android app skeleton with a signed build in GitHub Actions
+- Android app can record a track with the screen off and share it as GPX (in testing)
 
 ## 0.3.0 - 2026-11-29
 

@@ -9,7 +9,11 @@ Record a real walk, run or ride on an Android phone with the screen off, upload
 it to StrideLog over HTTPS, and compare the phone's step sensor with the
 distance-based estimate.
 
-Test phone: Android 13.
+Test phone: Infinix Smart 8 (X6525), Android 13. Its
+[specification](https://www.gsmarena.com/infinix_smart_8-12642.php) lists GPS, an
+accelerometer, a proximity sensor and a compass, but no step counter. The app
+shows whether a step counter was found, so milestone 6 may not be possible on
+this phone; the check is done on the phone itself.
 
 ## Decisions
 
@@ -156,7 +160,7 @@ One issue and one pull request each, in this order.
 | # | Work | Done when |
 | - | ---- | --------- |
 | 1 (done) | Deploy the server using [the guide](DEPLOYMENT.md) | The dashboard opens on the phone over HTTPS, a token request succeeds, and the guide is corrected |
-| 2 | App skeleton, signing and CI | A signed APK from GitHub installs, and a second build updates it |
+| 2 (done) | App skeleton, signing and CI | A signed APK from GitHub installs, and a second build updates it (checked when milestone 3 installs over it) |
 | 3 | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
 | 4 | Server changes above | Tests cover repeated creation and sensor steps; live server updated |
 | 5 | Settings and uploads | A walk recorded offline uploads once after reconnecting, with no duplicate |
@@ -177,6 +181,26 @@ Real walks (publish only totals and percentages, never routes or place names):
    distance within 5%.
 2. A hand count of 500 steps, compared with the sensor and the estimate.
 3. Ten minutes standing still, to measure false distance.
+
+## Milestone 3 test checklist
+
+Run these on the phone and record the results as totals only.
+
+1. Install the new build over the old one without uninstalling. The build number
+   goes up and the app opens.
+2. Refuse location, then allow it. Recording only starts once precise location is
+   allowed.
+3. Record 30 minutes of walking with the screen off. Share the GPX file, import
+   it into the server and check there is no gap over 10 seconds.
+4. Swipe the app away from recent apps during a recording. Note whether the
+   notification stays and points keep arriving.
+5. Record for an hour and note the battery used.
+
+Phone makers often stop background apps to save battery. On Infinix, one
+[third-party guide](https://www.salestrail.io/knowledge-base/infinix-devices)
+names **Settings > Apps Management > Auto-start Management** and setting the
+app's battery use to **Unrestricted**. This is not yet confirmed for this phone
+or this app. Write the settings that work here once tested.
 
 ## Risks
 
