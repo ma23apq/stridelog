@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Plan for the Android app
+- The deployment guide is now tested on a live PythonAnywhere free account
 
 ## 0.3.0 - 2026-11-29
 
