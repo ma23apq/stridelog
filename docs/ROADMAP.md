@@ -35,8 +35,8 @@ See the [Android plan](ANDROID.md) for decisions and when each item is done.
 - [x] Build a signed APK in GitHub Actions
 - [ ] Background location using a foreground service, with GPX sharing
 - [x] Safe activity creation and sensor steps in the API
-- [ ] Offline queue with retried uploads (built, being tested on the phone)
-- [ ] Step sensor readings, compared with the distance estimate
+- [x] Offline queue with retried uploads
+- [ ] Step sensor readings, compared with the distance estimate (built, being tested on the phone)
 - [ ] Test on a physical phone
 - [ ] Validate the filter against real recorded walks
 

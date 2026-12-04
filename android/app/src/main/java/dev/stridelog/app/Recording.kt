@@ -36,6 +36,7 @@ data class RecordingInfo(
     val pointCount: Int,
     val uploadedAtMillis: Long? = null,
     val uploadError: String? = null,
+    val sensorSteps: Long? = null,
 )
 
 /** What the uploader needs to know about a recording. */
@@ -44,9 +45,11 @@ data class UploadInfo(
     val type: ActivityType,
     val clientId: String?,
     val serverId: Long?,
+    val sensorSteps: Long? = null,
 )
 
 const val TEST_RECORDING_NAME = "Test walk (made-up route)"
+const val TEST_SENSOR_STEPS = 200L
 
 /**
  * A short invented walk for trying uploads without going outside. It is a slow stroll

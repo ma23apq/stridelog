@@ -129,6 +129,7 @@ private fun RecorderScreen() {
         buildList {
             add(Manifest.permission.ACCESS_FINE_LOCATION)
             add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            add(Manifest.permission.ACTIVITY_RECOGNITION)
             if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
         }.toTypedArray()
     }
@@ -177,6 +178,7 @@ private fun RecorderScreen() {
             ) { Text("Start") }
         } else {
             Text("Recording: ${RecordingState.pointCount} points")
+            RecordingState.sensorSteps?.let { Text("Steps (phone sensor): $it") }
             if (RecordingState.pointCount == 0) {
                 Text(
                     "Waiting for a GPS signal. Stand outside with a clear view of the sky; " +
@@ -214,7 +216,11 @@ private fun RecorderScreen() {
             items(recordings, key = { it.id }) { info ->
                 Column {
                     Text(info.name)
-                    Text("${info.pointCount} points", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "${info.pointCount} points" +
+                            (info.sensorSteps?.let { " · $it sensor steps" } ?: ""),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                     Text(uploadStatus(info, activeId), style = MaterialTheme.typography.bodySmall)
                     Row {
                         if (info.uploadedAtMillis == null && info.id != activeId &&

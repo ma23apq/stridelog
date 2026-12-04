@@ -163,8 +163,8 @@ One issue and one pull request each, in this order.
 | 2 (done) | App skeleton, signing and CI | A signed APK from GitHub installs, and a second build updates it (checked when milestone 3 installs over it) |
 | 3 (first walk passed) | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
 | 4 (done) | Server changes above | Tests cover repeated creation and sensor steps; live server updated |
-| 5 (built, to test) | Settings and uploads | A walk recorded offline uploads once after reconnecting, with no duplicate |
-| 6 | Step sensor | Sensor and estimated steps appear on the activity page |
+| 5 (done) | Settings and uploads | A walk recorded offline uploads once after reconnecting, with no duplicate |
+| 6 (built, to test) | Step sensor | Sensor and estimated steps appear on the activity page |
 | 7 | Field testing and release 0.4.0 | The checks below are recorded in `ARCHITECTURE.md` |
 
 ## Testing
@@ -236,6 +236,28 @@ test activity on the dashboard.
    token was refused. Create a new token and press **Upload**.
 5. Stop the app from recent apps while an upload is waiting. It still uploads
    later.
+
+## Milestone 5 result (4 December 2026)
+
+Passed on the Infinix Smart 8: an update installed over the previous build, a made-up
+recording made with Wi-Fi off waited, uploaded once Wi-Fi was back, and appeared on
+the dashboard once. Two earlier attempts to update had failed ("App not installed")
+and needed an uninstall, with the signing certificate identical; the cause was not
+found. If it happens again, read the real error with `adb install -r`.
+
+## Milestone 6 test checklist
+
+1. Allow **Physical activity** when asked. Refusing it must not stop recording.
+2. Walk 100 steps outdoors and count them by hand. Note the sensor count shown while
+   recording and in the list afterwards.
+3. Walk 500 steps counted by hand and compare the sensor, the estimate and your count.
+4. Upload it. The activity page shows **Steps (phone sensor)** beside the estimate.
+5. The made-up test recording uploads 200 made-up sensor steps, so the upload path can
+   be checked indoors.
+
+Android's counter is the total since the phone restarted, so the app keeps the
+difference between the first and last reading. The first step may be missed. If the
+phone restarts during a recording, the sensor count is dropped.
 
 ## Risks
 

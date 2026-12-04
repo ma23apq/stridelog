@@ -9,7 +9,7 @@ import java.util.UUID
 
 /** Recordings stay on the phone until the user deletes them. */
 class RecordingDatabase(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "recordings.db", null, 2) {
+    SQLiteOpenHelper(context.applicationContext, "recordings.db", null, 3) {
 
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
@@ -24,7 +24,8 @@ class RecordingDatabase(context: Context) :
                 "name TEXT NOT NULL, type TEXT NOT NULL, " +
                 "started_at INTEGER NOT NULL, finished_at INTEGER, " +
                 "client_id TEXT, server_id INTEGER, uploaded_at INTEGER, " +
-                "upload_error TEXT, upload_failed INTEGER NOT NULL DEFAULT 0)",
+                "upload_error TEXT, upload_failed INTEGER NOT NULL DEFAULT 0, " +
+                "sensor_steps INTEGER)",
         )
         db.execSQL(
             "CREATE TABLE track_point (" +
@@ -43,6 +44,9 @@ class RecordingDatabase(context: Context) :
             )) {
                 db.execSQL("ALTER TABLE recording ADD COLUMN $column")
             }
+        }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE recording ADD COLUMN sensor_steps INTEGER")
         }
     }
 
@@ -68,6 +72,8 @@ class RecordingDatabase(context: Context) :
                 put("started_at", points.first().timeMillis)
                 put("finished_at", points.last().timeMillis)
                 put("client_id", UUID.randomUUID().toString())
+                // Made up as well, so the sensor steps upload can be tried indoors.
+                put("sensor_steps", TEST_SENSOR_STEPS)
             }
             val id = db.insertOrThrow("recording", null, values)
             points.forEach { addPoint(id, it) }
@@ -114,7 +120,7 @@ class RecordingDatabase(context: Context) :
     fun recordings(): List<RecordingInfo> {
         val sql = "SELECT r.id, r.name, r.type, r.started_at, r.finished_at, " +
             "(SELECT COUNT(*) FROM track_point p WHERE p.recording_id = r.id), " +
-            "r.uploaded_at, r.upload_error " +
+            "r.uploaded_at, r.upload_error, r.sensor_steps " +
             "FROM recording r ORDER BY r.id DESC"
         readableDatabase.rawQuery(sql, null).use { cursor ->
             val result = mutableListOf<RecordingInfo>()
@@ -128,6 +134,7 @@ class RecordingDatabase(context: Context) :
                     pointCount = cursor.getInt(5),
                     uploadedAtMillis = if (cursor.isNull(6)) null else cursor.getLong(6),
                     uploadError = if (cursor.isNull(7)) null else cursor.getString(7),
+                    sensorSteps = if (cursor.isNull(8)) null else cursor.getLong(8),
                 )
             }
             return result
@@ -147,7 +154,7 @@ class RecordingDatabase(context: Context) :
     }
 
     fun uploadInfo(recordingId: Long): UploadInfo? {
-        val sql = "SELECT name, type, client_id, server_id FROM recording WHERE id = ?"
+        val sql = "SELECT name, type, client_id, server_id, sensor_steps FROM recording WHERE id = ?"
         readableDatabase.rawQuery(sql, arrayOf(recordingId.toString())).use { cursor ->
             if (!cursor.moveToFirst()) return null
             return UploadInfo(
@@ -155,6 +162,7 @@ class RecordingDatabase(context: Context) :
                 type = ActivityType.fromApiName(cursor.getString(1)),
                 clientId = if (cursor.isNull(2)) null else cursor.getString(2),
                 serverId = if (cursor.isNull(3)) null else cursor.getLong(3),
+                sensorSteps = if (cursor.isNull(4)) null else cursor.getLong(4),
             )
         }
     }
@@ -162,6 +170,11 @@ class RecordingDatabase(context: Context) :
     private fun update(recordingId: Long, values: ContentValues) {
         writableDatabase.update("recording", values, "id = ?", arrayOf(recordingId.toString()))
     }
+
+    fun setSensorSteps(recordingId: Long, steps: Long?) = update(
+        recordingId,
+        ContentValues().apply { if (steps == null) putNull("sensor_steps") else put("sensor_steps", steps) },
+    )
 
     fun setClientId(recordingId: Long, clientId: String) =
         update(recordingId, ContentValues().apply { put("client_id", clientId) })
