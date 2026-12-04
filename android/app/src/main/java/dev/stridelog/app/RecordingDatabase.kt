@@ -56,6 +56,28 @@ class RecordingDatabase(context: Context) :
         return writableDatabase.insertOrThrow("recording", null, values)
     }
 
+    /** Saves a finished made-up walk, so uploads can be tried without GPS. */
+    fun addTestRecording(nowMillis: Long): Long {
+        val points = fakeWalk(nowMillis)
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val values = ContentValues().apply {
+                put("name", TEST_RECORDING_NAME)
+                put("type", ActivityType.WALK.apiName)
+                put("started_at", points.first().timeMillis)
+                put("finished_at", points.last().timeMillis)
+                put("client_id", UUID.randomUUID().toString())
+            }
+            val id = db.insertOrThrow("recording", null, values)
+            points.forEach { addPoint(id, it) }
+            db.setTransactionSuccessful()
+            return id
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     fun addPoint(recordingId: Long, point: TrackPoint) {
         val values = ContentValues().apply {
             put("recording_id", recordingId)

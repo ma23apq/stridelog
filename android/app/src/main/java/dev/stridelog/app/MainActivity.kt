@@ -198,7 +198,16 @@ private fun RecorderScreen() {
         TextButton(onClick = { showSettings = !showSettings }) {
             Text(if (showSettings) "Hide settings" else "Settings")
         }
-        if (showSettings) SettingsSection(settings)
+        if (showSettings) {
+            SettingsSection(
+                settings,
+                onTestRecording = {
+                    database.addTestRecording(System.currentTimeMillis())
+                    recordings = database.recordings()
+                    UploadScheduler.enqueueIfConfigured(context)
+                },
+            )
+        }
 
         Text("Recordings", style = MaterialTheme.typography.titleMedium)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -250,7 +259,7 @@ private fun uploadStatus(info: RecordingInfo, activeId: Long?): String = when {
 }
 
 @Composable
-private fun SettingsSection(settings: SettingsStore) {
+private fun SettingsSection(settings: SettingsStore, onTestRecording: () -> Unit) {
     var url by remember { mutableStateOf(settings.serverUrl ?: "") }
     var token by remember { mutableStateOf("") }
     var note by remember { mutableStateOf<String?>(null) }
@@ -289,5 +298,11 @@ private fun SettingsSection(settings: SettingsStore) {
             },
         ) { Text("Save") }
         note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        TextButton(onClick = onTestRecording) { Text("Add a test recording") }
+        Text(
+            "Adds a short made-up walk (not your location) to try uploads. " +
+                "Delete it from the dashboard afterwards.",
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
