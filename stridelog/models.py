@@ -3,10 +3,12 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from math import isfinite
+from uuid import UUID
 
 ACTIVITY_TYPES = ("walk", "run", "cycle")
 DEFAULT_STEP_GOAL = 8000
 STEP_GOAL_RANGE = (100, 100_000)
+MAX_SENSOR_STEPS = 1_000_000
 
 
 class ValidationError(ValueError):
@@ -42,6 +44,26 @@ def parse_step_goal(value):
     number = parse_number(value, "daily_steps", *STEP_GOAL_RANGE)
     if not number.is_integer():
         raise ValidationError("daily_steps must be a whole number")
+    return int(number)
+
+
+def parse_client_id(value):
+    """Return a client-made UUID as lowercase text, or None if there was none."""
+    if value is None:
+        return None
+    try:
+        if not isinstance(value, str):
+            raise ValueError
+        return str(UUID(value))
+    except ValueError as exc:
+        raise ValidationError("client_id must be a UUID") from exc
+
+
+def parse_sensor_steps(value):
+    """Return a step count from the phone's sensor as a whole number."""
+    number = parse_number(value, "steps", 0, MAX_SENSOR_STEPS)
+    if not number.is_integer():
+        raise ValidationError("steps must be a whole number")
     return int(number)
 
 

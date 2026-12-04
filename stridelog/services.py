@@ -14,14 +14,20 @@ MIN_PACE_RECORD_M = 1000
 MIN_RIDE_RECORD_M = 5000
 
 
-def _view(row, profile, cache):
-    details = {"id": row["id"], "name": row["name"], "type": row["type"]}
+def _view(row, profile, cache, sensor_steps):
+    details = {
+        "id": row["id"],
+        "name": row["name"],
+        "type": row["type"],
+        # Counted by the phone, so it is not part of the cached calculation.
+        "sensor_steps": sensor_steps.get(row["id"]),
+    }
     return details | cache.get(row, profile)
 
 
 def activity_view(row):
     cache = ResultCache()
-    view = _view(row, db.get_profile(), cache)
+    view = _view(row, db.get_profile(), cache, db.get_sensor_steps())
     cache.save()
     return view
 
@@ -31,7 +37,8 @@ def all_activities():
     profile = db.get_profile()
     rows = db.list_activities()
     cache = ResultCache()
-    views = [_view(row, profile, cache) for row in rows]
+    sensor_steps = db.get_sensor_steps()
+    views = [_view(row, profile, cache, sensor_steps) for row in rows]
     cache.save()
     return sorted(views, key=lambda v: v["started_at"] or "", reverse=True)
 
