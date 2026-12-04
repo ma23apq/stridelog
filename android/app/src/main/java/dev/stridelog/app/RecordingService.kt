@@ -111,7 +111,10 @@ class RecordingService : Service() {
 
     private fun finish() {
         locationManager.removeUpdates(listener)
-        recordingId?.let { database.finishRecording(it, System.currentTimeMillis()) }
+        recordingId?.let {
+            database.finishRecording(it, System.currentTimeMillis())
+            UploadScheduler.enqueueIfConfigured(this)
+        }
         recordingId = null
         RecordingState.activeId = null
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)

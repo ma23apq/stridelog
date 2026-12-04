@@ -5,13 +5,16 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.time.Instant
+import java.util.UUID
 
 /** Recordings stay on the phone until the user deletes them. */
 class RecordingDatabase(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "recordings.db", null, 1) {
+    SQLiteOpenHelper(context.applicationContext, "recordings.db", null, 2) {
 
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
+        // The service writes while the screen and the uploader read.
+        db.enableWriteAheadLogging()
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -19,7 +22,9 @@ class RecordingDatabase(context: Context) :
             "CREATE TABLE recording (" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "name TEXT NOT NULL, type TEXT NOT NULL, " +
-                "started_at INTEGER NOT NULL, finished_at INTEGER)",
+                "started_at INTEGER NOT NULL, finished_at INTEGER, " +
+                "client_id TEXT, server_id INTEGER, uploaded_at INTEGER, " +
+                "upload_error TEXT, upload_failed INTEGER NOT NULL DEFAULT 0)",
         )
         db.execSQL(
             "CREATE TABLE track_point (" +
@@ -30,13 +35,23 @@ class RecordingDatabase(context: Context) :
         )
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            for (column in listOf(
+                "client_id TEXT", "server_id INTEGER", "uploaded_at INTEGER",
+                "upload_error TEXT", "upload_failed INTEGER NOT NULL DEFAULT 0",
+            )) {
+                db.execSQL("ALTER TABLE recording ADD COLUMN $column")
+            }
+        }
+    }
 
     fun startRecording(type: ActivityType, nowMillis: Long): Long {
         val values = ContentValues().apply {
             put("name", defaultName(type, Instant.ofEpochMilli(nowMillis)))
             put("type", type.apiName)
             put("started_at", nowMillis)
+            put("client_id", UUID.randomUUID().toString())
         }
         return writableDatabase.insertOrThrow("recording", null, values)
     }
@@ -76,7 +91,8 @@ class RecordingDatabase(context: Context) :
 
     fun recordings(): List<RecordingInfo> {
         val sql = "SELECT r.id, r.name, r.type, r.started_at, r.finished_at, " +
-            "(SELECT COUNT(*) FROM track_point p WHERE p.recording_id = r.id) " +
+            "(SELECT COUNT(*) FROM track_point p WHERE p.recording_id = r.id), " +
+            "r.uploaded_at, r.upload_error " +
             "FROM recording r ORDER BY r.id DESC"
         readableDatabase.rawQuery(sql, null).use { cursor ->
             val result = mutableListOf<RecordingInfo>()
@@ -88,11 +104,74 @@ class RecordingDatabase(context: Context) :
                     startedAtMillis = cursor.getLong(3),
                     finishedAtMillis = if (cursor.isNull(4)) null else cursor.getLong(4),
                     pointCount = cursor.getInt(5),
+                    uploadedAtMillis = if (cursor.isNull(6)) null else cursor.getLong(6),
+                    uploadError = if (cursor.isNull(7)) null else cursor.getString(7),
                 )
             }
             return result
         }
     }
+
+    /** Finished recordings with points that still have to be sent and have not failed for good. */
+    fun pendingUploadIds(): List<Long> {
+        val sql = "SELECT r.id FROM recording r WHERE r.finished_at IS NOT NULL " +
+            "AND r.uploaded_at IS NULL AND r.upload_failed = 0 " +
+            "AND EXISTS (SELECT 1 FROM track_point p WHERE p.recording_id = r.id) ORDER BY r.id"
+        readableDatabase.rawQuery(sql, null).use { cursor ->
+            val result = mutableListOf<Long>()
+            while (cursor.moveToNext()) result += cursor.getLong(0)
+            return result
+        }
+    }
+
+    fun uploadInfo(recordingId: Long): UploadInfo? {
+        val sql = "SELECT name, type, client_id, server_id FROM recording WHERE id = ?"
+        readableDatabase.rawQuery(sql, arrayOf(recordingId.toString())).use { cursor ->
+            if (!cursor.moveToFirst()) return null
+            return UploadInfo(
+                name = cursor.getString(0),
+                type = ActivityType.fromApiName(cursor.getString(1)),
+                clientId = if (cursor.isNull(2)) null else cursor.getString(2),
+                serverId = if (cursor.isNull(3)) null else cursor.getLong(3),
+            )
+        }
+    }
+
+    private fun update(recordingId: Long, values: ContentValues) {
+        writableDatabase.update("recording", values, "id = ?", arrayOf(recordingId.toString()))
+    }
+
+    fun setClientId(recordingId: Long, clientId: String) =
+        update(recordingId, ContentValues().apply { put("client_id", clientId) })
+
+    fun setServerId(recordingId: Long, serverId: Long) =
+        update(recordingId, ContentValues().apply { put("server_id", serverId) })
+
+    fun markUploaded(recordingId: Long, nowMillis: Long) = update(
+        recordingId,
+        ContentValues().apply {
+            put("uploaded_at", nowMillis)
+            putNull("upload_error")
+            put("upload_failed", 0)
+        },
+    )
+
+    fun setUploadError(recordingId: Long, message: String, final: Boolean) = update(
+        recordingId,
+        ContentValues().apply {
+            put("upload_error", message)
+            put("upload_failed", if (final) 1 else 0)
+        },
+    )
+
+    /** Lets the user try a failed recording again. */
+    fun resetUpload(recordingId: Long) = update(
+        recordingId,
+        ContentValues().apply {
+            putNull("upload_error")
+            put("upload_failed", 0)
+        },
+    )
 
     fun points(recordingId: Long): List<TrackPoint> {
         val sql = "SELECT time_ms, lat, lon, elevation, accuracy FROM track_point " +

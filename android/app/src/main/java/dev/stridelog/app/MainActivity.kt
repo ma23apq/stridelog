@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,10 +35,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import java.io.File
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,6 +105,8 @@ private fun RecorderScreen() {
     val database = remember { RecordingDatabase(context) }
     var type by remember { mutableStateOf(ActivityType.WALK) }
     var recordings by remember { mutableStateOf(database.recordings()) }
+    val settings = remember { SettingsStore(context) }
+    var showSettings by remember { mutableStateOf(false) }
     val activeId = RecordingState.activeId
     val gpsFound = remember {
         (context.getSystemService(Context.LOCATION_SERVICE) as LocationManager)
@@ -111,6 +116,14 @@ private fun RecorderScreen() {
 
     // Reload the list when a recording starts or stops.
     LaunchedEffect(activeId) { recordings = database.recordings() }
+
+    // Uploads finish in the background, so look again every few seconds.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(3000)
+            recordings = database.recordings()
+        }
+    }
 
     val permissions = remember {
         buildList {
@@ -164,6 +177,13 @@ private fun RecorderScreen() {
             ) { Text("Start") }
         } else {
             Text("Recording: ${RecordingState.pointCount} points")
+            if (RecordingState.pointCount == 0) {
+                Text(
+                    "Waiting for a GPS signal. Stand outside with a clear view of the sky; " +
+                        "the first fix can take a few minutes.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             RecordingState.lastAccuracyMetres?.let {
                 Text("Last accuracy: ${it.toInt()} m")
             }
@@ -175,13 +195,35 @@ private fun RecorderScreen() {
 
         RecordingState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
+        TextButton(onClick = { showSettings = !showSettings }) {
+            Text(if (showSettings) "Hide settings" else "Settings")
+        }
+        if (showSettings) SettingsSection(settings)
+
         Text("Recordings", style = MaterialTheme.typography.titleMedium)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             items(recordings, key = { it.id }) { info ->
                 Column {
                     Text(info.name)
                     Text("${info.pointCount} points", style = MaterialTheme.typography.bodySmall)
+                    Text(uploadStatus(info, activeId), style = MaterialTheme.typography.bodySmall)
                     Row {
+                        if (info.uploadedAtMillis == null && info.id != activeId &&
+                            info.pointCount > 0
+                        ) {
+                            TextButton(
+                                onClick = {
+                                    if (!settings.isConfigured()) {
+                                        RecordingState.message =
+                                            "Add the server address and token in Settings first."
+                                    } else {
+                                        database.resetUpload(info.id)
+                                        UploadScheduler.enqueueIfConfigured(context)
+                                        recordings = database.recordings()
+                                    }
+                                },
+                            ) { Text("Upload") }
+                        }
                         TextButton(onClick = { shareGpx(context, database, info) }) {
                             Text("Share GPX")
                         }
@@ -196,5 +238,56 @@ private fun RecorderScreen() {
                 }
             }
         }
+    }
+}
+
+private fun uploadStatus(info: RecordingInfo, activeId: Long?): String = when {
+    info.id == activeId -> "Recording"
+    info.uploadedAtMillis != null -> "Uploaded"
+    info.pointCount == 0 -> "No points, nothing to upload"
+    info.uploadError != null -> info.uploadError
+    else -> "Waiting to upload"
+}
+
+@Composable
+private fun SettingsSection(settings: SettingsStore) {
+    var url by remember { mutableStateOf(settings.serverUrl ?: "") }
+    var token by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf<String?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedTextField(
+            value = url,
+            onValueChange = { url = it },
+            label = { Text("Server address (https://...)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = token,
+            onValueChange = { token = it },
+            label = {
+                Text(if (settings.hasToken()) "Token (saved; type to replace)" else "Token (sl_...)")
+            },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(
+            onClick = {
+                val clean = cleanServerUrl(url)
+                note = when {
+                    clean == null -> "The address must start with https://"
+                    token.isNotEmpty() && !looksLikeToken(token) ->
+                        "That does not look like a StrideLog token."
+                    else -> {
+                        settings.serverUrl = clean
+                        if (token.isNotEmpty()) settings.saveToken(token)
+                        token = ""
+                        if (settings.isConfigured()) "Saved." else "Saved. Add a token to upload."
+                    }
+                }
+            },
+        ) { Text("Save") }
+        note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
 }
