@@ -23,6 +23,12 @@ GPX file / JSON API / simulator
   any of them causes a recalculation without explicit clearing.
 - **A timestamp is unique within an activity.** A client can retry an upload
   without creating duplicates.
+- **Sensor steps are stored apart from the estimate.** The phone's count is not
+  used in daily totals until real walks show which is more accurate. Both are
+  shown, so they can be compared.
+- **Creating an activity can be repeated safely.** An optional client-made
+  `client_id` maps to the activity, so a retry after a lost response returns the
+  same one.
 - **No external map service.** Routes are drawn as SVG, so no location data
   leaves the machine.
 - **SQLite and no ORM.** One file, nothing to administer.

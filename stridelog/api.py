@@ -1,5 +1,7 @@
 """JSON API. The future Android client will talk to these endpoints."""
 
+import sqlite3
+
 from flask import Blueprint, Response, jsonify, request
 from werkzeug.exceptions import HTTPException
 
@@ -8,8 +10,10 @@ from .gpx import build_gpx, parse_gpx
 from .models import (
     ACTIVITY_TYPES,
     ValidationError,
+    parse_client_id,
     parse_number,
     parse_point,
+    parse_sensor_steps,
     parse_step_goal,
 )
 from .stats import Profile
@@ -74,8 +78,23 @@ def list_activities():
 def create_activity():
     data = json_body()
     name, kind = clean_details(data.get("name"), data.get("type", "walk"))
-    activity_id = db.create_activity(name, kind)
-    return jsonify(services.activity_view(db.get_activity(activity_id))), 201
+    client_id = parse_client_id(data.get("client_id"))
+    # A repeated client_id returns the activity already made, so a retry after a
+    # lost response cannot create a second one. The name and type sent now are
+    # ignored in that case.
+    existing = None if client_id is None else db.find_client_activity(client_id)
+    if existing is None:
+        try:
+            activity_id = db.create_activity(name, kind, client_id=client_id)
+        except sqlite3.IntegrityError:
+            # Another request with the same client_id was saved first.
+            existing = None if client_id is None else db.find_client_activity(client_id)
+            if existing is None:
+                raise
+        else:
+            view = services.activity_view(db.get_activity(activity_id))
+            return jsonify(view), 201
+    return jsonify(services.activity_view(db.get_activity(existing))), 200
 
 
 @bp.get("/activities/<int:activity_id>")
@@ -106,6 +125,17 @@ def add_points(activity_id):
     added = db.add_points(activity_id, [parse_point(item) for item in items])
     view = services.activity_view(db.get_activity(activity_id))
     return jsonify(added=added, activity=view), 201
+
+
+@bp.put("/activities/<int:activity_id>/sensor-steps")
+def update_sensor_steps(activity_id):
+    row = db.get_activity(activity_id)
+    if row is None:
+        return error("activity not found", 404)
+    if row["type"] == "cycle":
+        raise ValidationError("rides have no steps")
+    db.save_sensor_steps(activity_id, parse_sensor_steps(json_body().get("steps")))
+    return jsonify(services.activity_view(db.get_activity(activity_id)))
 
 
 @bp.get("/activities/<int:activity_id>/gpx")

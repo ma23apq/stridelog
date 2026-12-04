@@ -162,7 +162,7 @@ One issue and one pull request each, in this order.
 | 1 (done) | Deploy the server using [the guide](DEPLOYMENT.md) | The dashboard opens on the phone over HTTPS, a token request succeeds, and the guide is corrected |
 | 2 (done) | App skeleton, signing and CI | A signed APK from GitHub installs, and a second build updates it (checked when milestone 3 installs over it) |
 | 3 | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
-| 4 | Server changes above | Tests cover repeated creation and sensor steps; live server updated |
+| 4 | Server changes above | Tests cover repeated creation and sensor steps (done); live server updated |
 | 5 | Settings and uploads | A walk recorded offline uploads once after reconnecting, with no duplicate |
 | 6 | Step sensor | Sensor and estimated steps appear on the activity page |
 | 7 | Field testing and release 0.4.0 | The checks below are recorded in `ARCHITECTURE.md` |

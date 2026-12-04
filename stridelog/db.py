@@ -44,6 +44,14 @@ CREATE TABLE IF NOT EXISTS api_token (
     token_hash TEXT NOT NULL UNIQUE,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS client_activity (
+    client_id TEXT PRIMARY KEY,
+    activity_id INTEGER NOT NULL REFERENCES activity (id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS sensor_steps (
+    activity_id INTEGER PRIMARY KEY REFERENCES activity (id) ON DELETE CASCADE,
+    steps INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS stats_cache (
     activity_id INTEGER PRIMARY KEY REFERENCES activity (id) ON DELETE CASCADE,
     cache_key TEXT NOT NULL,
@@ -70,15 +78,50 @@ def init_db():
     get_db().executescript(SCHEMA)
 
 
-def create_activity(name, activity_type, points=()):
-    """Insert an activity and its points in one transaction."""
+def create_activity(name, activity_type, points=(), client_id=None):
+    """Insert an activity and its points in one transaction.
+
+    A client_id lets a client that retries get the same activity back; see
+    find_client_activity.
+    """
     connection = get_db()
     with connection:
         cursor = connection.execute(
             "INSERT INTO activity (name, type) VALUES (?, ?)", (name, activity_type)
         )
+        if client_id is not None:
+            connection.execute(
+                "INSERT INTO client_activity VALUES (?, ?)",
+                (client_id, cursor.lastrowid),
+            )
         _insert_points(connection, cursor.lastrowid, points)
     return cursor.lastrowid
+
+
+def find_client_activity(client_id):
+    """Return the id of the activity created with client_id, or None."""
+    row = (
+        get_db()
+        .execute(
+            "SELECT activity_id FROM client_activity WHERE client_id = ?", (client_id,)
+        )
+        .fetchone()
+    )
+    return row["activity_id"] if row else None
+
+
+def save_sensor_steps(activity_id, steps):
+    connection = get_db()
+    with connection:
+        connection.execute(
+            "INSERT OR REPLACE INTO sensor_steps VALUES (?, ?)", (activity_id, steps)
+        )
+
+
+def get_sensor_steps():
+    """Return {activity_id: steps counted by the phone} for activities that have one."""
+    rows = get_db().execute("SELECT activity_id, steps FROM sensor_steps")
+    return {row["activity_id"]: row["steps"] for row in rows}
 
 
 def _insert_points(connection, activity_id, points):

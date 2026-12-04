@@ -34,7 +34,7 @@ See the [Android plan](ANDROID.md) for decisions and when each item is done.
 - [x] Test the deployment guide on a live host
 - [x] Build a signed APK in GitHub Actions
 - [ ] Background location using a foreground service, with GPX sharing
-- [ ] Safe activity creation and sensor steps in the API
+- [x] Safe activity creation and sensor steps in the API
 - [ ] Offline queue with retried uploads
 - [ ] Step sensor readings, compared with the distance estimate
 - [ ] Test on a physical phone

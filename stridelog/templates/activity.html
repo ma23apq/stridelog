@@ -7,6 +7,9 @@
   <div><dt>Distance</dt><dd>{{ s.distance_m|km }}</dd></div>
   {% if activity.type != "cycle" %}
   <div><dt>Steps (est.)</dt><dd>{{ "{:,}".format(s.steps) }}</dd></div>
+  {% if activity.sensor_steps is not none %}
+  <div><dt>Steps (phone sensor)</dt><dd>{{ "{:,}".format(activity.sensor_steps) }}</dd></div>
+  {% endif %}
   {% endif %}
   <div><dt>Moving time</dt><dd>{{ s.moving_time_s|duration }}</dd></div>
   {% if activity.type == "cycle" %}
