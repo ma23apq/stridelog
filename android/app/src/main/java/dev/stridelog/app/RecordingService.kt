@@ -9,6 +9,10 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -27,6 +31,19 @@ class RecordingService : Service() {
     private lateinit var database: RecordingDatabase
     private lateinit var locationManager: LocationManager
     private var recordingId: Long? = null
+    private var tally = StepTally()
+    private var stepEvents = 0
+
+    private val stepListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            tally.add(event.values[0])
+            RecordingState.sensorSteps = tally.steps()
+            // Save now and then, so a crash does not lose the whole count.
+            if (++stepEvents % 50 == 0) saveSensorSteps()
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
 
     private val listener = object : LocationListener {
         override fun onLocationChanged(location: Location) = save(location)
@@ -85,6 +102,10 @@ class RecordingService : Service() {
         RecordingState.pointCount = 0
         RecordingState.lastAccuracyMetres = null
         RecordingState.message = null
+        RecordingState.sensorSteps = null
+        tally = StepTally()
+        stepEvents = 0
+        startStepCounter()
         try {
             locationManager.requestLocationUpdates(
                 LocationManager.GPS_PROVIDER, 1000L, 0f, listener, Looper.getMainLooper(),
@@ -111,6 +132,8 @@ class RecordingService : Service() {
 
     private fun finish() {
         locationManager.removeUpdates(listener)
+        stopStepCounter()
+        saveSensorSteps()
         recordingId?.let {
             database.finishRecording(it, System.currentTimeMillis())
             UploadScheduler.enqueueIfConfigured(this)
@@ -119,6 +142,25 @@ class RecordingService : Service() {
         RecordingState.activeId = null
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
+    }
+
+    /** Counts steps with the phone's step sensor, if there is one and it is allowed. */
+    private fun startStepCounter() {
+        val allowed = checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!allowed) return
+        val manager = getSystemService(SENSOR_SERVICE) as SensorManager
+        val sensor = manager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) ?: return
+        manager.registerListener(stepListener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+    }
+
+    private fun stopStepCounter() {
+        (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(stepListener)
+    }
+
+    private fun saveSensorSteps() {
+        val id = recordingId ?: return
+        database.setSensorSteps(id, tally.steps())
     }
 
     private fun fail(message: String) {

@@ -41,6 +41,13 @@ class Uploader(
             val failure = fail(recordingId, reply)
             if (failure != null) return failure
         }
+        // Rides have no steps, and the server refuses them.
+        val steps = info.sensorSteps
+        if (steps != null && info.type != ActivityType.CYCLE) {
+            val reply = send("PUT", "/api/activities/$serverId/sensor-steps", buildSensorStepsJson(steps))
+            val failure = fail(recordingId, reply)
+            if (failure != null) return failure
+        }
         database.markUploaded(recordingId, System.currentTimeMillis())
         return UploadOutcome.OK
     }

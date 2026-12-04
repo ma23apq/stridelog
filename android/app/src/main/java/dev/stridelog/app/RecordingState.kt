@@ -10,4 +10,5 @@ object RecordingState {
     var pointCount by mutableStateOf(0)
     var lastAccuracyMetres by mutableStateOf<Float?>(null)
     var message by mutableStateOf<String?>(null)
+    var sensorSteps by mutableStateOf<Long?>(null)
 }
