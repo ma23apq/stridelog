@@ -46,6 +46,28 @@ data class UploadInfo(
     val serverId: Long?,
 )
 
+const val TEST_RECORDING_NAME = "Test walk (made-up route)"
+
+/**
+ * A short invented walk for trying uploads without going outside. It is a slow stroll
+ * north from a made-up spot in the Atlantic, one point a second, ending at endMillis.
+ * It never uses the phone's real location.
+ */
+fun fakeWalk(endMillis: Long, seconds: Int = 120): List<TrackPoint> {
+    require(seconds > 0) { "a test walk needs at least one second" }
+    return (0 until seconds).map { i ->
+        TrackPoint(
+            timeMillis = endMillis - (seconds - 1 - i) * 1000L,
+            lat = 10.0 + i * 1.4 / METRES_PER_DEGREE,
+            lon = 10.0 + 0.00002 * Math.sin(i / 10.0),
+            elevation = 10.0,
+            accuracy = 5f,
+        )
+    }
+}
+
+private const val METRES_PER_DEGREE = 111_195.0
+
 /** For example "Walk 3 Dec 15:40". */
 fun defaultName(
     type: ActivityType,

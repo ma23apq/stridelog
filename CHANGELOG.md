@@ -9,6 +9,7 @@
   `PUT /api/activities/<id>/sensor-steps` stores the phone's step count
 - Android app can record a track with the screen off and share it as GPX (in testing)
 - Android app saves recordings on the phone and uploads them over HTTPS with retries (in testing)
+- Android app: "Add a test recording" saves a made-up walk, to try uploads without GPS
 
 ## 0.3.0 - 2026-11-29
 

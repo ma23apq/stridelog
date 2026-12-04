@@ -221,6 +221,10 @@ Totals only. The route is not published.
 
 ## Milestone 5 test checklist
 
+No GPS fix indoors? In Settings, **Add a test recording** saves a made-up 2 minute
+walk (it never uses the phone's location). Use it for steps 2 to 5, then delete the
+test activity on the dashboard.
+
 1. Settings: save the server address (HTTPS only) and a token. A wrong address
    such as `http://` is refused.
 2. Turn on aeroplane mode, record and stop. The recording shows "Waiting to
