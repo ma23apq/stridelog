@@ -34,6 +34,16 @@ data class RecordingInfo(
     val startedAtMillis: Long,
     val finishedAtMillis: Long?,
     val pointCount: Int,
+    val uploadedAtMillis: Long? = null,
+    val uploadError: String? = null,
+)
+
+/** What the uploader needs to know about a recording. */
+data class UploadInfo(
+    val name: String,
+    val type: ActivityType,
+    val clientId: String?,
+    val serverId: Long?,
 )
 
 /** For example "Walk 3 Dec 15:40". */

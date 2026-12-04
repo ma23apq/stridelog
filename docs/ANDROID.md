@@ -161,9 +161,9 @@ One issue and one pull request each, in this order.
 | - | ---- | --------- |
 | 1 (done) | Deploy the server using [the guide](DEPLOYMENT.md) | The dashboard opens on the phone over HTTPS, a token request succeeds, and the guide is corrected |
 | 2 (done) | App skeleton, signing and CI | A signed APK from GitHub installs, and a second build updates it (checked when milestone 3 installs over it) |
-| 3 | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
-| 4 | Server changes above | Tests cover repeated creation and sensor steps (done); live server updated |
-| 5 | Settings and uploads | A walk recorded offline uploads once after reconnecting, with no duplicate |
+| 3 (first walk passed) | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
+| 4 (done) | Server changes above | Tests cover repeated creation and sensor steps; live server updated |
+| 5 (built, to test) | Settings and uploads | A walk recorded offline uploads once after reconnecting, with no duplicate |
 | 6 | Step sensor | Sensor and estimated steps appear on the activity page |
 | 7 | Field testing and release 0.4.0 | The checks below are recorded in `ARCHITECTURE.md` |
 
@@ -201,6 +201,37 @@ Phone makers often stop background apps to save battery. On Infinix, one
 names **Settings > Apps Management > Auto-start Management** and setting the
 app's battery use to **Unrestricted**. This is not yet confirmed for this phone
 or this app. Write the settings that work here once tested.
+
+## First real walk (4 December 2026)
+
+Totals only. The route is not published.
+
+- 387 points in 391 seconds, with no gap longer than 2 seconds and a median gap of
+  1 second. The phone was probably in a pocket with the screen off for most of it,
+  but this was not checked, and it was shorter than the 30 minute test.
+- The phone reported an accuracy of exactly 15.0 m for 292 of the 387 points, so
+  on this phone the accuracy value tells us little. It is below the 30 m filter
+  limit, so no points were wrongly dropped.
+- StrideLog's filter measured 406 m against 433 m for the raw path (6% less, which
+  is the start-up jitter and standing still). The true length was not measured, so
+  accuracy against the 5% target is still unknown.
+- The estimate was 576 steps. Elevation gain came out at 41.5 m, with the altitude
+  moving between about 59 m and 89 m. The area has real hills, so this may be
+  right; it needs a known climb to check.
+
+## Milestone 5 test checklist
+
+1. Settings: save the server address (HTTPS only) and a token. A wrong address
+   such as `http://` is refused.
+2. Turn on aeroplane mode, record and stop. The recording shows "Waiting to
+   upload". Turn the network on. It uploads within a few minutes and shows
+   "Uploaded", and the dashboard shows one new activity.
+3. An uploaded recording offers no **Upload** button. Delete the
+   recording on the phone and check the server's copy is untouched.
+4. Revoke the token on the server, record again and check the message says the
+   token was refused. Create a new token and press **Upload**.
+5. Stop the app from recent apps while an upload is waiting. It still uploads
+   later.
 
 ## Risks
 
