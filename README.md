@@ -6,9 +6,10 @@ A local-first GPS activity tracker built with Python and Flask. It turns GPS
 points into distance, pace, estimated steps and calories, and keeps your location
 history on your own machine.
 
-**Status: early development (v0.3).** Activities come from GPX files, the JSON
-API or the built-in simulator. The Android app for live tracking is not built
-yet; see the [roadmap](docs/ROADMAP.md).
+**Status: early development (v0.3 server, v0.4 Android app in testing).**
+Activities come from GPX files, the JSON API, the built-in simulator or the
+[Android app](docs/ANDROID_APP.md), which records walks with the screen off and
+uploads them to your own server. See the [roadmap](docs/ROADMAP.md).
 
 ## Screenshots
 
@@ -28,7 +29,8 @@ Both screenshots use simulated walks, not real location data.
 - Adjustable daily step goal with progress
 - Seven-day and six-month step charts
 - Personal bests for distance, time, daily steps and pace
-- JSON API with token authentication, ready for a mobile client
+- JSON API with token authentication
+- [Android app](docs/ANDROID_APP.md) (in testing) that records and uploads walks
 - Optional password for the dashboard
 - No third-party map or analytics services
 

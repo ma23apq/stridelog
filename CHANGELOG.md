@@ -12,6 +12,7 @@
 - Android app counts steps with the phone's step sensor and uploads the count (in testing)
 - Android app: "Add a test recording" saves a made-up walk, to try uploads without GPS
 - Docs: results of the first long walk, with the known accuracy limits
+- Docs: guide to installing and using the Android app
 
 ## 0.3.0 - 2026-11-29
 
