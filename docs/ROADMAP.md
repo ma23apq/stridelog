@@ -36,9 +36,9 @@ See the [Android plan](ANDROID.md) for decisions and when each item is done.
 - [ ] Background location using a foreground service, with GPX sharing
 - [x] Safe activity creation and sensor steps in the API
 - [x] Offline queue with retried uploads
-- [ ] Step sensor readings, compared with the distance estimate (built, being tested on the phone)
+- [ ] Step sensor readings, compared with the distance estimate (100 steps matched; 500 step check left)
 - [ ] Test on a physical phone
-- [ ] Validate the filter against real recorded walks
+- [ ] Validate the filter against real recorded walks (distance reads 10 to 20% high on one walk; elevation unreliable; needs a route of known length)
 
 ## v1.0 Release
 

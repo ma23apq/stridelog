@@ -161,10 +161,10 @@ One issue and one pull request each, in this order.
 | - | ---- | --------- |
 | 1 (done) | Deploy the server using [the guide](DEPLOYMENT.md) | The dashboard opens on the phone over HTTPS, a token request succeeds, and the guide is corrected |
 | 2 (done) | App skeleton, signing and CI | A signed APK from GitHub installs, and a second build updates it (checked when milestone 3 installs over it) |
-| 3 (first walk passed) | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
+| 3 (walk done; gap check not met) | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
 | 4 (done) | Server changes above | Tests cover repeated creation and sensor steps; live server updated |
 | 5 (done) | Settings and uploads | A walk recorded offline uploads once after reconnecting, with no duplicate |
-| 6 (built, to test) | Step sensor | Sensor and estimated steps appear on the activity page |
+| 6 (100 steps checked) | Step sensor | Sensor and estimated steps appear on the activity page |
 | 7 | Field testing and release 0.4.0 | The checks below are recorded in `ARCHITECTURE.md` |
 
 ## Testing
@@ -218,6 +218,35 @@ Totals only. The route is not published.
 - The estimate was 576 steps. Elevation gain came out at 41.5 m, with the altitude
   moving between about 59 m and 89 m. The area has real hills, so this may be
   right; it needs a known climb to check.
+
+## Long walk (6 December 2026)
+
+Totals only. The route is not published. The phone had the screen off and Wi-Fi off
+for the walk, and recording kept going.
+
+- 3,547 points over 63 minutes. About 10 of those minutes were spent at home before
+  the recording was stopped, so the walk itself was about 53 minutes.
+- **The 10 second gap check was not met.** There were 4 gaps over 5 seconds, the
+  longest 123 seconds and one of 59 seconds, all between minutes 33 and 41. Points
+  kept arriving afterwards, so the app was not stopped. In the same minutes 86 to 99%
+  of fixes sat at the 15 m accuracy cap, which points to a weak GPS signal in
+  built-up streets, but this is not proven. Repeat with the battery setting on
+  **Unrestricted** and compare.
+- The lock screen showed no notification. Not yet checked: whether the notification
+  appears in the notification shade, and the phone's lock-screen notification setting.
+- Distance: 4,585 m raw and 3,579 m after the filter, against about 2.9 km (1.8 miles)
+  for the shortest route on a map. The filter reads high here, by roughly 10 to 20%
+  once the time at home is taken off. The real route is probably longer than the map's,
+  so this is not a measured error.
+- Standing still at home for the last 10 minutes, with every point within 25 m, the
+  filter still added 164 m (raw 409 m). Ignoring moves smaller than the fix accuracy
+  would cut this to 88 m but also lowers the whole walk to 3,270 m. Not changed until
+  a route of known length shows which is right.
+- Elevation gain came out at 774 m, with the altitude running from 14 m to 126 m.
+  That cannot be right for this area, and heavier smoothing still left over 400 m.
+  The phone's GPS altitude is not good enough, so treat elevation gain from this
+  phone as approximate.
+- The sensor step count matched a hand count of 100 steps.
 
 ## Milestone 5 test checklist
 
