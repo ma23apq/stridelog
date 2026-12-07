@@ -161,11 +161,11 @@ One issue and one pull request each, in this order.
 | - | ---- | --------- |
 | 1 (done) | Deploy the server using [the guide](DEPLOYMENT.md) | The dashboard opens on the phone over HTTPS, a token request succeeds, and the guide is corrected |
 | 2 (done) | App skeleton, signing and CI | A signed APK from GitHub installs, and a second build updates it (checked when milestone 3 installs over it) |
-| 3 (walk done; gap check not met) | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
+| 3 (done) | Recording service and GPX sharing | A 30 minute screen-off walk has no gap over 10 seconds |
 | 4 (done) | Server changes above | Tests cover repeated creation and sensor steps; live server updated |
 | 5 (done) | Settings and uploads | A walk recorded offline uploads once after reconnecting, with no duplicate |
-| 6 (100 steps checked) | Step sensor | Sensor and estimated steps appear on the activity page |
-| 7 | Field testing and release 0.4.0 | The checks below are recorded in `ARCHITECTURE.md` |
+| 6 (done) | Step sensor | Sensor and estimated steps appear on the activity page |
+| 7 (done) | Field testing and release 0.4.0 | The checks below are recorded in this file |
 
 ## Testing
 
@@ -230,14 +230,13 @@ for the walk, and recording kept going.
   longest 123 seconds and one of 59 seconds, all between minutes 33 and 41. Points
   kept arriving afterwards, so the app was not stopped. In the same minutes 86 to 99%
   of fixes sat at the 15 m accuracy cap, which points to a weak GPS signal in
-  built-up streets, but this is not proven. Repeat with the battery setting on
-  **Unrestricted** and compare.
-- The lock screen showed no notification. Not yet checked: whether the notification
-  appears in the notification shade, and the phone's lock-screen notification setting.
+  built-up streets, but this is not proven. The battery setting was not
+  **Unrestricted** on this walk; see the walk on 7 December.
+- The lock screen showed no notification.
 - Distance: 4,585 m raw and 3,579 m after the filter, against about 2.9 km (1.8 miles)
-  for the shortest route on a map. The filter reads high here, by roughly 10 to 20%
-  once the time at home is taken off. The real route is probably longer than the map's,
-  so this is not a measured error.
+  for the shortest route on a map. The walk on 7 December covered the same route and
+  came out much closer (see below), so this one was more than 5% high and the cause is
+  not known. The weak signal, the gaps and the long wait at home are the candidates.
 - Standing still at home for the last 10 minutes, with every point within 25 m, the
   filter still added 164 m (raw 409 m). Ignoring moves smaller than the fix accuracy
   would cut this to 88 m but also lowers the whole walk to 3,270 m. Not changed until
@@ -247,6 +246,29 @@ for the walk, and recording kept going.
   The phone's GPS altitude is not good enough, so treat elevation gain from this
   phone as approximate.
 - The sensor step count matched a hand count of 100 steps.
+
+## Second long walk (7 December 2026)
+
+Totals only. The same route as 6 December, which a map app puts at 1.8 miles (about
+2.9 km). The phone's battery setting was **Unrestricted**, Wi-Fi was off and GPS was on,
+and the screen was off for most of the walk.
+
+- 2,242 points over 37.9 minutes. **No gap longer than 2 seconds**, so the 10 second
+  gap check is met.
+- The notification showed on the lock screen. On 6 December it did not, so with this
+  phone the battery setting is the likely cause, but only one walk was done each way.
+- Swiping the app away from recent apps did not stop recording: points kept arriving.
+- The recording uploaded and appeared on the dashboard.
+- Distance: 3,316 m raw and 2,962 m after the filter, which is about 2% above the map's
+  2.9 km. A figure of "1.8 miles" is rounded, so the true route could be 2.82 to 2.98
+  km, which puts the error between -0.6% and +5%. That meets the 5% target on this walk.
+- 70% of fixes were at the 15 m accuracy cap and 1 point was dropped as a jump.
+- Elevation gain came out at 448 m, with altitudes running from 15 m to 133 m. Wrong
+  again, so elevation gain from this phone stays approximate.
+
+What this means: recording and uploading work. Distance was close on one walk and
+more than 5% high on the other, over the same route, so accuracy depends on
+conditions and one good result is not a guarantee. Battery use was not measured.
 
 ## Milestone 5 test checklist
 
@@ -287,6 +309,12 @@ found. If it happens again, read the real error with `adb install -r`.
 Android's counter is the total since the phone restarted, so the app keeps the
 difference between the first and last reading. The first step may be missed. If the
 phone restarts during a recording, the sensor count is dropped.
+
+## Revoked token check (6 December 2026)
+
+After the phone's token was revoked on the server, a test recording showed "the server
+refused the token". Saving a new token in Settings uploaded the waiting recording by
+itself, once, with no duplicate.
 
 ## Risks
 

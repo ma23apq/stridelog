@@ -1,7 +1,7 @@
 # StrideLog Android app
 
 The app records a walk, run or ride with the phone's GPS and sends it to your own
-StrideLog server. It is in testing (v0.4, not released yet). It runs on Android
+StrideLog server. This is version 0.4. It runs on Android
 only. See the [plan](ANDROID.md) for how it was designed and what has been tested.
 
 What it does:
@@ -92,7 +92,7 @@ upload**, **Uploaded**, or the reason it failed. **Share GPX** exports the file 
 | "The server refused the token" | The token was revoked or mistyped. Paste a new one in Settings and tap **Save**. Waiting recordings upload by themselves. |
 | Stays on "Waiting to upload" | There is no connection, or the server is down. It retries by itself. |
 | "Waiting for a GPS signal" | Go outside. GPS does not work well indoors. |
-| Recording stops with the screen off | Some phone makers stop background apps. Set the app's battery use to **Unrestricted** in the phone's app settings. On Infinix this is also reported to need an auto-start setting. Not yet confirmed for every phone. |
+| Recording stops with the screen off, or the notification is missing | Some phone makers stop background apps. Set the app's battery use to **Unrestricted** in the phone's app settings. On the Infinix Smart 8 this fixed a missing lock-screen notification and a 38 minute screen-off walk had no gap over 2 seconds. Other phones may differ. |
 
 To try an upload without walking, open **Settings** and tap **Add a test
 recording**. It saves a made-up walk with made-up steps. Delete it from the
@@ -103,9 +103,10 @@ dashboard afterwards.
 The numbers come from a phone's GPS, which is not a surveyor's tool. From the
 first real walks on one budget phone:
 
-- Distance on a winding route read roughly 10 to 20% high against the shortest
-  map route. Part of that was probably a longer real route. It has not been
-  measured against a route of known length.
+- On a route of about 2.9 km (from a map), one walk measured 2% above it, which
+  meets the 5% target, and the same route on another day measured more than 5%
+  high. Accuracy depends on the day: a weak GPS signal and long stops make it worse.
+  Only two walks on one phone have been checked.
 - Standing still still adds a little distance. Press **Stop** when you arrive.
 - Elevation gain is approximate and can be far too high. The phone's GPS
   altitude is noisy.

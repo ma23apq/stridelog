@@ -66,6 +66,10 @@ real-world accuracy.
 | 5 m   | 1 s      | +2.7%       | -0.1%                | 17 m                  |
 | 5 m   | 5 s      | +4.6%       | +0.6%                | 76 m                  |
 
+Real walks, Android app, one budget phone (details in [ANDROID.md](ANDROID.md)): on
+a route of about 2.9 km, one walk measured 2% above the map figure and another over
+the same route about 20% above it. Elevation gain was far too high both times.
+
 Known limits: smoothing cuts sharp corners, drift grows with noise, and a pause
 longer than 120 s with no data drops the distance across the gap.
 
