@@ -67,7 +67,9 @@ Importing a track that is already saved returns 409 with the existing
 `/api/months` gives the average daily steps for the last six calendar months.
 
 A point needs `lat`, `lon` and an ISO 8601 `time` with a timezone. `elevation`
-and `accuracy` (both metres) are optional.
+and `accuracy` (both metres) are optional. Phone GPS altitude is noisy, so
+`elevation_gain_m` is approximate: on a phone with a poor altitude signal it can be
+several times too high, and the activity page labels it "Climb (approx.)".
 
 ```bash
 read -rs TOKEN   # paste the token and press Enter; it stays out of your history

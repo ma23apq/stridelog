@@ -18,7 +18,7 @@
   <div><dt>Pace per km</dt><dd>{{ s.pace_s_per_km|duration }}</dd></div>
   {% endif %}
   <div><dt>kcal (est.)</dt><dd>{{ s.calories_kcal|round|int }}</dd></div>
-  <div><dt>Climb</dt><dd>{{ s.elevation_gain_m|round|int }} m</dd></div>
+  <div><dt>Climb (approx.)</dt><dd>{{ s.elevation_gain_m|round|int }} m</dd></div>
 </dl>
 
 {% if lines %}

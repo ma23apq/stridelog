@@ -63,6 +63,12 @@ def test_download_missing_or_empty_activity(client):
     assert b"Download GPX" not in client.get("/activities/1").data
 
 
+def test_activity_page_calls_climb_approximate(client):
+    import_walk(client)
+    page = client.get("/activities/1").get_data(as_text=True)
+    assert "Climb (approx.)" in page
+
+
 def test_activity_page_has_download_link(client):
     import_walk(client)
     assert b'href="/activities/1/gpx"' in client.get("/activities/1").data
