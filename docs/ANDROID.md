@@ -184,7 +184,8 @@ Real walks (publish only totals and percentages, never routes or place names):
 
 1. A route of independently known length, at least three times. Proposed target:
    distance within 5%.
-2. A hand count of 500 steps, compared with the sensor and the estimate.
+2. A hand count of 500 steps, compared with the sensor and the estimate. Set the real
+   height in the dashboard profile first, since the estimate depends on it.
 3. Ten minutes standing still, to measure false distance.
 
 ## Milestone 3 test checklist
@@ -314,6 +315,25 @@ found. If it happens again, read the real error with `adb install -r`.
 Android's counter is the total since the phone restarted, so the app keeps the
 difference between the first and last reading. The first step may be missed. If the
 phone restarts during a recording, the sensor count is dropped.
+
+## After the distance and climb changes (7 December 2026)
+
+The server was updated and the dashboard recalculated both walks, matching a
+calculation from the GPX files. Against the map's 2.9 km:
+
+| Walk | Dashboard distance | Climb |
+| ---- | ------------------ | ----- |
+| 6 December (includes about 10 minutes standing at home) | 3.13 km, about 8% above | 561 m |
+| 7 December | 2.84 km, about 2% below | 358 m |
+
+Without the time at home, 6 December comes to about 3.04 km, about 5% above. Climb is
+still far too high on both, so it is labelled "Climb (approx.)".
+
+Steps on 7 December: the phone's sensor counted 3,437 and the distance-based estimate
+was 4,032, which is 17% higher. The sensor implies a step of about 0.83 m. The estimate
+uses 0.415 times the profile height (0.71 m at the default 170 cm). Neither has been
+checked against a hand count of the whole walk, and the profile height had not been
+checked, so daily totals keep using the estimate. Decide after a 500 step hand count.
 
 ## Revoked token check (6 December 2026)
 
