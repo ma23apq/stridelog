@@ -46,7 +46,8 @@ See the [Android plan](ANDROID.md) for decisions and when each item is done.
 - [x] Reduce false distance while standing still: moves smaller than 1.25 times the fix
       accuracy are ignored (chosen on two walks of one route; check it again)
 - [x] Label elevation gain as approximate (a better source such as a barometer is still open)
-- [ ] Count 500 steps by hand and compare with the sensor
+- [ ] Count 500 steps by hand and compare with the sensor (on 7 December the sensor
+      counted 3,437 against an estimate of 4,032; decide which feeds daily totals)
 - [ ] Measure battery use over an hour
 - [x] Publish the APK as a GitHub Release (by tagging; first run pending)
 
