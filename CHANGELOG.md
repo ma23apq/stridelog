@@ -5,6 +5,7 @@
 - Pushing a version tag builds the signed APK and publishes it as a GitHub release
 - Distance filter ignores moves smaller than 1.25 times the fix's reported accuracy,
   so standing still on a phone that reports 15 m error adds less false distance
+- The activity page labels climb as approximate, since phone GPS altitude is noisy
 
 ## 0.4.0 - 2026-12-07
 

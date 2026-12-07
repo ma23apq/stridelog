@@ -45,7 +45,7 @@ See the [Android plan](ANDROID.md) for decisions and when each item is done.
 - [ ] Compare the app's distance with a route of known length, several times
 - [x] Reduce false distance while standing still: moves smaller than 1.25 times the fix
       accuracy are ignored (chosen on two walks of one route; check it again)
-- [ ] Better or hidden elevation gain
+- [x] Label elevation gain as approximate (a better source such as a barometer is still open)
 - [ ] Count 500 steps by hand and compare with the sensor
 - [ ] Measure battery use over an hour
 - [x] Publish the APK as a GitHub Release (by tagging; first run pending)
