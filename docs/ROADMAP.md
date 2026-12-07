@@ -48,7 +48,7 @@ See the [Android plan](ANDROID.md) for decisions and when each item is done.
 - [ ] Better or hidden elevation gain
 - [ ] Count 500 steps by hand and compare with the sensor
 - [ ] Measure battery use over an hour
-- [ ] Publish the APK as a GitHub Release
+- [x] Publish the APK as a GitHub Release (by tagging; first run pending)
 
 ## v1.0 Release
 

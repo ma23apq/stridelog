@@ -136,8 +136,13 @@ runs the unit tests and lint, then builds the APK with
   Create one key, keep a private backup, and store it as encrypted GitHub Actions
   secrets. Add `*.jks`, `*.keystore` and `keystore.properties` to `.gitignore`
   before creating it. Pull requests from forks get no secrets.
-- Test builds are published as GitHub pre-releases. On the phone, download the APK
-  and allow the browser to install it.
+- Releases are published as GitHub pre-releases. On the phone, download the APK
+  and allow the browser to install it. To make one: set `versionName` in
+  `android/app/build.gradle.kts` and `__version__` in `stridelog/__init__.py`, add a
+  `## X.Y.Z - date` section to `CHANGELOG.md`, merge that, then run
+  `git tag vX.Y.Z` and `git push origin vX.Y.Z`. The workflow refuses a tag that is
+  not on `main`, or whose number does not match `versionName` or the changelog, then
+  builds the signed APK and creates the release with the changelog section as notes.
 - Google's
   [developer verification](https://developer.android.com/blog/posts/android-developer-verification-rolling-out-to-all-developers-on-play-console-and-android-developer-console)
   was scheduled to start on 30 September 2026 in Brazil, Indonesia, Singapore

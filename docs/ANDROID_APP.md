@@ -41,14 +41,17 @@ flask --app stridelog token revoke <ID>     # use the number from the list
 
 Builds come from GitHub Actions. There is no app store listing.
 
-1. On GitHub, open the repository's **Actions** tab, then the latest successful
-   **Android** run on `main`.
-2. Download the `stridelog-release-apk` artifact. It is kept for 30 days. You need
-   to be signed in to GitHub, and the download is a zip file containing
-   `app-release.apk`.
-3. Unzip it and copy the APK to the phone.
-4. Open the APK on the phone and allow your browser or file manager to install
+1. On GitHub, open the repository's **Releases** page and pick the newest release.
+   Releases before 1.0 are marked **Pre-release**.
+2. Download `app-release.apk` from the release's assets, on the phone or on a
+   computer and then copy it across.
+3. Open the APK on the phone and allow your browser or file manager to install
    apps when Android asks. Play Protect may offer to scan it first.
+
+Builds of `main` between releases are also available. Open the **Actions** tab, then
+the latest successful **Android** run, and download the `stridelog-release-apk`
+artifact. It is a zip file containing `app-release.apk`, kept for 30 days, and you
+need to be signed in to GitHub.
 
 Updates install over the old version and keep your recordings and settings, as
 long as the new APK comes from the same repository's builds. If Android says
