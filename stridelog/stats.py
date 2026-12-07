@@ -13,6 +13,9 @@ from .geo import haversine_m
 
 MAX_ACCURACY_M = 30.0  # ignore fixes less accurate than this
 MIN_MOVE_M = 6.0  # smaller displacements are treated as jitter
+# A move must also exceed this multiple of the fix's reported accuracy to count, so a
+# phone reporting 15 m error cannot add distance by wandering 10 m while standing still.
+ACCURACY_MOVE_FACTOR = 1.25
 # Average each fix with neighbours this many seconds either side. Bikes use less,
 # because a wide window cuts off corners at speed.
 SMOOTHING_S = {"walk": 5.0, "run": 5.0, "cycle": 3.0}
@@ -137,7 +140,7 @@ def filter_track(points, activity_type="walk"):
         for point in smoothed[1:]:
             anchor = counted[-1]
             step = haversine_m(anchor.lat, anchor.lon, point.lat, point.lon)
-            if step < MIN_MOVE_M:
+            if step < max(MIN_MOVE_M, ACCURACY_MOVE_FACTOR * (anchor.accuracy or 0)):
                 continue
             distance += step
             since_anchor = (point.time - anchor.time).total_seconds()
