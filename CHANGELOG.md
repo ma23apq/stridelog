@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pushing a version tag builds the signed APK and publishes it as a GitHub release
+
 ## 0.4.0 - 2026-12-07
 
 - Plan for the Android app

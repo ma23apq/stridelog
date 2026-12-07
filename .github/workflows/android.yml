@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ["android/**", ".github/workflows/android.yml"]
+    # A tag such as v0.5.0 builds the signed APK and publishes it as a release.
+    tags: ["v*"]
   pull_request:
     paths: ["android/**", ".github/workflows/android.yml"]
 
@@ -18,6 +20,8 @@ jobs:
         working-directory: android
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the tag check below needs the history of main
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -28,9 +32,23 @@ jobs:
       - name: Unit tests and debug build
         run: gradle --no-daemon testDebugUnitTest assembleDebug
 
-      # Only runs on main, where the signing secrets are available.
+      # A tag must point at a commit that is already on main, and its number must
+      # match the app's version, so a release cannot be cut from a stray branch.
+      - name: Check the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: .
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          grep -q "versionName = \"$version\"" android/app/build.gradle.kts \
+            || { echo "::error::versionName in build.gradle.kts is not $version"; exit 1; }
+          grep -q "^## $version " CHANGELOG.md \
+            || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+
+      # Only runs on main and on tags, where the signing secrets are available.
       - name: Signed release build
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -42,13 +60,47 @@ jobs:
           gradle --no-daemon assembleRelease
           rm -f "$RUNNER_TEMP/stridelog.jks"
       - name: Show the APK certificate
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -i "SHA-256"
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         with:
           name: stridelog-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
+
+  release:
+    # Publishes the APK built above. Only a tag gets here, and only this job can write.
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: stridelog-release-apk
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # The notes are this version's section of CHANGELOG.md.
+          awk -v heading="## $version " '
+            index($0, "## ") == 1 { if (found) exit; found = (index($0, heading) == 1) ; next }
+            found
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "::error::no changelog notes for $version"; exit 1; }
+          {
+            echo
+            echo "Install: download app-release.apk below and open it on an Android phone."
+            echo "See the [install and use guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/ANDROID_APP.md)."
+          } >> notes.md
+          flags=""
+          # Versions before 1.0 are marked as pre-releases.
+          if [[ "$version" == 0.* ]]; then flags="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" app-release.apk $flags \
+            --title "StrideLog $version" --notes-file notes.md --verify-tag
