@@ -2,16 +2,18 @@
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-07
+
 - Plan for the Android app
 - The deployment guide is now tested on a live PythonAnywhere free account
 - Android app skeleton with a signed build in GitHub Actions
 - API: `client_id` makes creating an activity safe to retry, and
   `PUT /api/activities/<id>/sensor-steps` stores the phone's step count
-- Android app can record a track with the screen off and share it as GPX (in testing)
-- Android app saves recordings on the phone and uploads them over HTTPS with retries (in testing)
-- Android app counts steps with the phone's step sensor and uploads the count (in testing)
+- Android app can record a track with the screen off and share it as GPX
+- Android app saves recordings on the phone and uploads them over HTTPS with retries
+- Android app counts steps with the phone's step sensor and uploads the count
 - Android app: "Add a test recording" saves a made-up walk, to try uploads without GPS
-- Docs: results of the first long walk, with the known accuracy limits
+- Docs: results of the field walks, with the known accuracy limits
 - Docs: guide to installing and using the Android app
 
 ## 0.3.0 - 2026-11-29

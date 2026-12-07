@@ -26,19 +26,29 @@ Each unchecked item should become a GitHub issue, grouped by milestone.
 - [x] HTTPS deployment guide and safe public settings
 - [x] Cycling activity type
 
-## v0.4 Android app (current)
+## v0.4 Android app (released 7 December 2026)
 
 See the [Android plan](ANDROID.md) for decisions and when each item is done.
 
 - [x] Choose the technology (Kotlin, or a Python framework) and record why
 - [x] Test the deployment guide on a live host
 - [x] Build a signed APK in GitHub Actions
-- [ ] Background location using a foreground service, with GPX sharing
+- [x] Background location using a foreground service, with GPX sharing
 - [x] Safe activity creation and sensor steps in the API
 - [x] Offline queue with retried uploads
-- [ ] Step sensor readings, compared with the distance estimate (100 steps matched; 500 step check left)
-- [ ] Test on a physical phone
-- [ ] Validate the filter against real recorded walks (distance reads 10 to 20% high on one walk; elevation unreliable; needs a route of known length)
+- [x] Step sensor readings, compared with the distance estimate (100 steps matched a hand count)
+- [x] Test on a physical phone
+- [x] Validate the filter against real recorded walks (one walk 2% above a known route, another more than 5% high; elevation unreliable)
+
+## v0.5 Accuracy and polish (next)
+
+- [ ] Compare the app's distance with a route of known length, several times
+- [ ] Reduce false distance while standing still, for example by ignoring moves
+      smaller than the fix accuracy (tested only on one file so far)
+- [ ] Better or hidden elevation gain
+- [ ] Count 500 steps by hand and compare with the sensor
+- [ ] Measure battery use over an hour
+- [ ] Publish the APK as a GitHub Release
 
 ## v1.0 Release
 

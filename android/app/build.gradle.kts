@@ -18,7 +18,7 @@ android {
         targetSdk = 35
         // Android only installs an update with a higher versionCode.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "0.4.0-dev"
+        versionName = "0.4.0"
     }
 
     signingConfigs {
