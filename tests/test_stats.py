@@ -39,6 +39,21 @@ def test_standing_still_jitter_is_ignored():
     assert stats.moving_time_s == 0
 
 
+def test_wandering_within_the_reported_accuracy_is_ignored():
+    # 10 m swings every 20 s are more than the 6 m jitter limit, but a fix that
+    # admits 15 m of error does not prove the phone moved.
+    vague = [at(i * 20, (i % 2) * 10.0, accuracy=15.0) for i in range(30)]
+    assert compute_stats(vague).distance_m == 0
+    # The same swings from a fix that claims 3 m are believed.
+    sharp = [at(i * 20, (i % 2) * 10.0, accuracy=3.0) for i in range(30)]
+    assert compute_stats(sharp).distance_m == pytest.approx(290, abs=1)
+
+
+def test_walking_with_poor_accuracy_still_counts():
+    points = [at(i, i * 1.4, accuracy=15.0) for i in range(300)]
+    assert compute_stats(points).distance_m == pytest.approx(1.4 * 299, rel=0.06)
+
+
 def test_inaccurate_fix_is_ignored():
     points = straight_walk() + [at(27, 500, accuracy=200)]
     stats = compute_stats(points)

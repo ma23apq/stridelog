@@ -43,8 +43,8 @@ See the [Android plan](ANDROID.md) for decisions and when each item is done.
 ## v0.5 Accuracy and polish (next)
 
 - [ ] Compare the app's distance with a route of known length, several times
-- [ ] Reduce false distance while standing still, for example by ignoring moves
-      smaller than the fix accuracy (tested only on one file so far)
+- [x] Reduce false distance while standing still: moves smaller than 1.25 times the fix
+      accuracy are ignored (chosen on two walks of one route; check it again)
 - [ ] Better or hidden elevation gain
 - [ ] Count 500 steps by hand and compare with the sensor
 - [ ] Measure battery use over an hour

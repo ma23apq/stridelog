@@ -40,7 +40,10 @@ GPX file / JSON API / simulator
    three in a row, trust the new position without counting the jump.
 3. Start a new segment after more than 120 s of silence.
 4. Average each position over up to 5 s either side (3 s for cycling).
-5. Count movement only once it is at least 6 m from the last counted position.
+5. Count movement only once it is at least 6 m from the last counted position,
+   and at least 1.25 times that fix's reported accuracy. A phone that reports 15 m
+   of error therefore needs a move of about 19 m, so wandering on the spot adds
+   nothing. The cost is that sharp corners are cut a little more.
 
 Steps are distance divided by stride length (0.415 x height walking, 0.65 x
 height running). Calories use the ACSM level-ground walking and running equations.
@@ -66,9 +69,14 @@ real-world accuracy.
 | 5 m   | 1 s      | +2.7%       | -0.1%                | 17 m                  |
 | 5 m   | 5 s      | +4.6%       | +0.6%                | 76 m                  |
 
-Real walks, Android app, one budget phone (details in [ANDROID.md](ANDROID.md)): on
-a route of about 2.9 km, one walk measured 2% above the map figure and another over
-the same route about 20% above it. Elevation gain was far too high both times.
+Real walks, Android app, one budget phone (details in [ANDROID.md](ANDROID.md)), over
+a route of about 2.9 km from a map. Before the accuracy rule in step 5, one walk
+measured 2% above the map figure and the other about 17% above it (not counting 10
+minutes standing at home). With the rule, they measured 2% below and about 5% above.
+The factor of 1.25 was chosen on these two walks, so it is a fit to one route and one
+phone, not a proven setting. A synthetic route with 100 m street corners and a
+reported accuracy of 15 m lost about 3 percentage points more distance than before,
+from cut corners. Elevation gain was far too high on both walks.
 
 Known limits: smoothing cuts sharp corners, drift grows with noise, and a pause
 longer than 120 s with no data drops the distance across the gap.
