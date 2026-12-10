@@ -335,6 +335,27 @@ uses 0.415 times the profile height (0.71 m at the default 170 cm). Neither has 
 checked against a hand count of the whole walk, and the profile height had not been
 checked, so daily totals keep using the estimate. Decide after a 500 step hand count.
 
+## Walk on a second route (8 December 2026)
+
+Totals only. A different route from the 6 and 7 December walks, which a map app puts at
+1.3 miles (about 2.09 km). The phone was in a pocket and the recording started and
+stopped as the walk did, with no waiting for the GPS to settle.
+
+- 1,362 points over 23 minutes. The largest gap between points was 2.8 seconds.
+- Dashboard distance 2,046 m, which is 2% below the map figure. A figure of "1.3 miles"
+  is rounded, so the true route could be 2.01 to 2.17 km and the error between +1.8%
+  and -5.7%. Raw distance was 2,490 m.
+- The accuracy rule made almost no difference here. The distance without it would have
+  been 2,064 m, so this walk shows the rule does no harm, not that it helps.
+- 45 of the 61 jumps above walking speed fell in the first two minutes, while the phone
+  settled on a position. The server filter handles most of them. Fixes were at the 15 m
+  accuracy cap 28% of the time.
+- Climb came out at 355 m, with altitudes from -23 m to 145 m. Wrong again.
+- Steps: the phone's sensor counted 2,766 and the estimate was 2,900, which is 5% higher.
+  On 7 December the estimate was 17% higher. The sensor-implied step was 0.74 m here and
+  0.83 m on 7 December, so either the stride varied or the sensor missed steps on one of
+  those days. A hand count is still needed to say which.
+
 ## Revoked token check (6 December 2026)
 
 After the phone's token was revoked on the server, a test recording showed "the server
