@@ -42,7 +42,8 @@ See the [Android plan](ANDROID.md) for decisions and when each item is done.
 
 ## v0.5 Accuracy and polish (next)
 
-- [ ] Compare the app's distance with a route of known length, several times
+- [x] Compare the app's distance with a route of known length, several times (three
+      walks, two routes: 2% below, 2% below and 5% to 8% above; see ANDROID.md)
 - [x] Reduce false distance while standing still: moves smaller than 1.25 times the fix
       accuracy are ignored (chosen on two walks of one route; check it again)
 - [x] Label elevation gain as approximate (a better source such as a barometer is still open)

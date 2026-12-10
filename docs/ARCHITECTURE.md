@@ -76,7 +76,9 @@ minutes standing at home). With the rule, they measured 2% below and about 5% ab
 The factor of 1.25 was chosen on these two walks, so it is a fit to one route and one
 phone, not a proven setting. A synthetic route with 100 m street corners and a
 reported accuracy of 15 m lost about 3 percentage points more distance than before,
-from cut corners. Elevation gain was far too high on both walks.
+from cut corners. Elevation gain was far too high on both walks. A third walk on a
+different route of about 2.09 km measured 2% below with the rule and 1% below without
+it, so that walk neither supports nor disproves the factor.
 
 Known limits: smoothing cuts sharp corners, drift grows with noise, and a pause
 longer than 120 s with no data drops the distance across the gap.
