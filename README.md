@@ -32,6 +32,7 @@ Both screenshots use simulated walks, not real location data.
 - JSON API with token authentication
 - [Android app](docs/ANDROID_APP.md) that records walks with the screen off and uploads them
 - Optional password for the dashboard
+- Dashboard works on a phone and can be added to the home screen (see below)
 - No third-party map or analytics services
 
 ## Quick start
@@ -64,6 +65,21 @@ pytest --cov          # with a coverage report
 ruff check .
 ruff format --check .
 ```
+
+## Using the dashboard on a phone
+
+The dashboard is a web page, so it opens in any phone's browser at your server's
+address. It is laid out for small screens, and it can be added to the home screen so
+that it opens like an app, with its own icon and no browser bar. It needs the same
+password as on a computer, and your server must use HTTPS.
+
+- **Android (Chrome):** open the dashboard, tap the three dots, then **Install app**
+  or **Add to Home screen**.
+- **iPhone (Safari):** open the dashboard, tap the Share button, then **Add to Home
+  Screen**.
+
+This is a shortcut to the web page, not a separate app. It needs a connection and does
+not work offline.
 
 ## Password protection
 

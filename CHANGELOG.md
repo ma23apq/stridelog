@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The dashboard can be added to a phone's home screen and has bigger touch targets,
+  safe-area padding and tighter spacing on small screens
 - Pushing a version tag builds the signed APK and publishes it as a GitHub release
 - Distance filter ignores moves smaller than 1.25 times the fix's reported accuracy,
   so standing still on a phone that reports 15 m error adds less false distance

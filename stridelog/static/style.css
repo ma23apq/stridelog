@@ -1,10 +1,11 @@
 :root { --ink: #17212b; --paper: #f6f7f4; --card: #fff; --accent: #0b6e4f; --chart: #00855a; }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); background: var(--paper); }
-header { display: flex; align-items: center; justify-content: space-between; background: var(--accent); padding: 1rem; }
+header { display: flex; align-items: center; justify-content: space-between; background: var(--accent); padding: 1rem; padding-top: max(1rem, env(safe-area-inset-top)); padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
 header button { border: 1px solid #fff; }
 header a { color: #fff; font-weight: 700; font-size: 1.25rem; text-decoration: none; }
-main { max-width: 760px; margin: 0 auto; padding: 1rem; }
+main { max-width: 760px; margin: 0 auto; padding: 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 section { background: var(--card); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
@@ -34,3 +35,16 @@ progress { width: 100%; height: 1.25rem; accent-color: var(--accent); margin-bot
 .stats dd { margin: .25rem 0 0; font-size: 1.5rem; font-weight: 700; }
 svg { width: 100%; background: var(--card); border-radius: 10px; margin-bottom: 1rem; }
 polyline { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Phones: bigger touch targets, and no sideways page scroll. */
+button, .button, header a { min-height: 44px; display: inline-flex; align-items: center; }
+input, select { min-height: 44px; font-size: 1rem; max-width: 100%; }
+@media (max-width: 480px) {
+  main { padding: .5rem; }
+  section { padding: .75rem; }
+  th, td { padding: .4rem .3rem; font-size: .9rem; }
+  .stats dd { font-size: 1.25rem; }
+  .button { margin-bottom: .5rem; }
+  form button, .button { width: 100%; justify-content: center; }
+  header form button { width: auto; }
+}
